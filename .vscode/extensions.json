@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "frigga.code0",
+    "oxc.oxc-vscode",
+    "esbenp.prettier-vscode",
+    "mongodb.mongodb-vscode",
+    "humao.rest-client"
+  ]
+}

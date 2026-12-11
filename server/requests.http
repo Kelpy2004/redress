@@ -1,0 +1,14 @@
+# Run these with the REST Client extension (Send Request link above each one).
+@api = http://localhost:5000/api
+
+### Health: API up, database connected?
+GET {{api}}/health
+
+### Unknown route: expect a JSON 404
+GET {{api}}/nope
+
+### Malformed JSON: expect a 400, not a crash
+POST {{api}}/health
+Content-Type: application/json
+
+{"title":
