@@ -10,6 +10,9 @@ export function errorHandler(err, _req, res, _next) {
   if (status >= 500) console.error(err)
 
   res.status(status).json({
-    error: { message: status >= 500 ? 'Something went wrong on our side.' : err.message },
+    error: {
+      message: status >= 500 ? 'Something went wrong on our side.' : err.message,
+      details: err instanceof HttpError ? err.details : undefined,
+    },
   })
 }

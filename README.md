@@ -48,7 +48,7 @@ npm install
 cp server/.env.example server/.env
 ```
 
-On Windows PowerShell, the last line is `Copy-Item server\.env.example server\.env`. Then set `MONGODB_URI` in `server/.env`.
+On Windows PowerShell, the last line is `Copy-Item server\.env.example server\.env`. Set `MONGODB_URI` and generate `JWT_SECRET` using the command in the example file. Set `MONGODB_URI_TEST` to a separate database named `redress_test` for the API tests.
 
 ## Run
 
