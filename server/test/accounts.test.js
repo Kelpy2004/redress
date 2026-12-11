@@ -4,7 +4,8 @@ import mongoose from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app.js'
-import { connectDb, disconnectDb } from '../src/db.js'
+import { disconnectDb } from '../src/db.js'
+import { connectTestDb } from './support/test-db.js'
 
 const email = `accounts-${randomUUID()}@example.org`
 const registration = { name: 'Mira', email, password: 'correct horse ticket' }
@@ -12,12 +13,7 @@ const jwtSecret = 'a test-only signing key for account routes'
 const app = createApp({ jwtSecret })
 const agent = request.agent(app)
 
-beforeAll(async () => {
-  if (!process.env.MONGODB_URI_TEST) process.loadEnvFile(new URL('../.env', import.meta.url))
-  const uri = process.env.MONGODB_URI_TEST
-  if (new URL(uri).pathname !== '/redress_test') throw new Error('Expected redress_test database')
-  await connectDb(uri)
-})
+beforeAll(connectTestDb)
 
 afterAll(async () => {
   if (mongoose.connection.db) await mongoose.connection.db.collection('users').deleteOne({ email })

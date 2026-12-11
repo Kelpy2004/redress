@@ -12,3 +12,59 @@ POST {{api}}/health
 Content-Type: application/json
 
 {"title":
+
+### Register a local demo user (the REST Client cookie jar keeps the session)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{"name":"Mira","email":"mira@example.test","password":"local-demo-password"}
+
+### Sign in on subsequent runs
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"email":"mira@example.test","password":"local-demo-password"}
+
+### Current account
+GET {{api}}/auth/me
+
+### Open a complaint and record the first ticket in one write
+# @name openCase
+POST {{api}}/cases
+Content-Type: application/json
+
+{"title":"Duplicate payment","company":"Example Bank","sector":"banking","description":"A payment appeared twice.","desiredOutcome":"refund","amountInr":650,"initialEvent":{"type":"filed","level":"company","date":"2026-12-01","channel":"email","reference":"T-101"}}
+
+### List open bank complaints
+GET {{api}}/cases?status=open&sector=banking
+
+### Read the complaint
+GET {{api}}/cases/{{openCase.response.body.$.case._id}}
+
+### Record a reply
+# @name addReply
+POST {{api}}/cases/{{openCase.response.body.$.case._id}}/events
+Content-Type: application/json
+
+{"type":"reply","level":"company","date":"2026-12-03","channel":"email","note":"The bank acknowledged the duplicate charge."}
+
+### Correct the reply
+PATCH {{api}}/cases/{{openCase.response.body.$.case._id}}/events/{{addReply.response.body.$.case.events[1]._id}}
+Content-Type: application/json
+
+{"reference":"R-203"}
+
+### Remove the reply
+DELETE {{api}}/cases/{{openCase.response.body.$.case._id}}/events/{{addReply.response.body.$.case.events[1]._id}}
+
+### Close the complaint
+PATCH {{api}}/cases/{{openCase.response.body.$.case._id}}
+Content-Type: application/json
+
+{"status":"resolved","amountRecoveredInr":650}
+
+### Delete the complaint
+DELETE {{api}}/cases/{{openCase.response.body.$.case._id}}
+
+### Sign out
+POST {{api}}/auth/logout

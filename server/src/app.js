@@ -5,15 +5,21 @@ import helmet from 'helmet'
 import { errorHandler, notFound } from './middleware/errors.js'
 import { healthRouter } from './routes/health.js'
 import { accountsRouter } from './routes/accounts.js'
+import { casesRouter } from './routes/cases.js'
+import { requireSession } from './middleware/session.js'
 
 export function createApp({ clientDist, jwtSecret, secureCookies = false } = {}) {
   const app = express()
+  const key = new TextEncoder().encode(jwtSecret)
+  const session = requireSession(key)
 
   app.use(helmet())
   app.use(express.json({ limit: '100kb' }))
 
   app.use('/api/health', healthRouter)
-  app.use('/api/auth', cookieParser(), accountsRouter({ jwtSecret, secureCookies }))
+  app.use('/api', cookieParser())
+  app.use('/api/auth', accountsRouter({ key, secureCookies, session }))
+  app.use('/api/cases', session, casesRouter)
   app.use('/api', notFound)
 
   // In production the API also serves the built React app, so there is one origin and no CORS.
