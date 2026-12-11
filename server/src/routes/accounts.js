@@ -1,5 +1,6 @@
 import { Router } from 'express'
-import { errors, jwtVerify, SignJWT } from 'jose'
+import { SignJWT } from 'jose'
+import { readInput } from '../lib/read-input.js'
 import { z } from 'zod'
 import { HttpError } from '../lib/http-error.js'
 import { hashPassword, matchesPassword } from '../lib/password.js'
@@ -14,24 +15,12 @@ const registration = credentials.extend({
   password: z.string().min(8).max(256),
 })
 
-function readBody(schema, body) {
-  const result = schema.safeParse(body)
-  if (result.success) return result.data
-  const fields = z.flattenError(result.error).fieldErrors
-  throw new HttpError(
-    400,
-    'Check your account details.',
-    Object.fromEntries(Object.entries(fields).map(([field, messages]) => [field, messages[0]])),
-  )
-}
-
 function publicUser(user) {
   return { id: user.id, name: user.name, email: user.email }
 }
 
-export function accountsRouter({ jwtSecret, secureCookies }) {
+export function accountsRouter({ key, secureCookies, session }) {
   const router = Router()
-  const key = new TextEncoder().encode(jwtSecret)
   const cookie = { httpOnly: true, sameSite: 'lax', secure: secureCookies, path: '/' }
   const lifetimeSeconds = 7 * 24 * 60 * 60
 
@@ -47,7 +36,11 @@ export function accountsRouter({ jwtSecret, secureCookies }) {
   }
 
   router.post('/register', async (req, res) => {
-    const { name, email, password } = readBody(registration, req.body)
+    const { name, email, password } = readInput(
+      registration,
+      req.body,
+      'Check your account details.',
+    )
     const passwordHash = await hashPassword(password)
     let user
     try {
@@ -60,7 +53,7 @@ export function accountsRouter({ jwtSecret, secureCookies }) {
   })
 
   router.post('/login', async (req, res) => {
-    const { email, password } = readBody(credentials, req.body)
+    const { email, password } = readInput(credentials, req.body, 'Check your account details.')
     const user = await User.findOne({ email }).select('+passwordHash')
     if (!user || !(await matchesPassword(password, user.passwordHash))) {
       throw new HttpError(401, 'Incorrect email or password.')
@@ -72,23 +65,8 @@ export function accountsRouter({ jwtSecret, secureCookies }) {
     res.clearCookie('session', cookie).sendStatus(204)
   })
 
-  router.get('/me', async (req, res) => {
-    const token = req.cookies.session
-    if (typeof token !== 'string') throw new HttpError(401, 'Please sign in.')
-    let subject
-    try {
-      const { payload } = await jwtVerify(token, key, {
-        algorithms: ['HS256'],
-        requiredClaims: ['sub', 'exp'],
-      })
-      subject = payload.sub
-    } catch (err) {
-      if (err instanceof errors.JOSEError) throw new HttpError(401, 'Please sign in.')
-      throw err
-    }
-    const user = await User.findById(subject)
-    if (!user) throw new HttpError(401, 'Please sign in.')
-    res.json({ user: publicUser(user) })
+  router.get('/me', session, (req, res) => {
+    res.json({ user: publicUser(req.user) })
   })
   return router
 }
