@@ -1,0 +1,29 @@
+{
+  "name": "redress",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently --names api,web --prefix-colors blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "test": "npm test --workspaces",
+    "lint": "oxlint --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "check": "npm run format:check && npm run lint && npm test && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "knip": "^6.55.0",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2"
+  }
+}
