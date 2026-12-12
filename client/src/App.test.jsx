@@ -45,7 +45,7 @@ it('shows the landing page and a retry when the API answers with an empty error'
     screen.getByRole('heading', { level: 1, name: /every complaint has a ladder/i }),
   ).toBeInTheDocument()
 })
-it('gives an authenticated user an action when the dashboard is empty', async () => {
+const signedInWith = (totals) =>
   vi.stubGlobal(
     'fetch',
     vi.fn(async (path) =>
@@ -53,23 +53,25 @@ it('gives an authenticated user an action when the dashboard is empty', async ()
         path.endsWith('/me')
           ? { user: { name: 'Mira' } }
           : {
-              totals: {
-                open: 0,
-                escalated: 0,
-                resolved: 0,
-                abandoned: 0,
-                atStake: 0,
-                recovered: 0,
-              },
+              totals: { open: 0, escalated: 0, resolved: 0, abandoned: 0, atStake: 0, ...totals },
               actions: [],
               recent: [],
             },
       ),
     ),
   )
+it('tells a user with no cases to open one rather than saying nothing is due', async () => {
+  signedInWith({ recovered: 0 })
+  render(<App />)
+  expect(await screen.findByText(/no cases yet/i)).toBeInTheDocument()
+  expect(screen.queryByText(/nothing is due today/i)).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Open a case' })).toHaveAttribute('href', '#/new')
+})
+it('says nothing is due when there are cases but none needs action', async () => {
+  signedInWith({ open: 2, atStake: 5000 })
   render(<App />)
   expect(await screen.findByText(/no follow-ups due/i)).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Open a case' })).toHaveAttribute('href', '#/new')
+  expect(screen.getAllByText(/nothing is due today/i).length).toBeGreaterThan(0)
 })
 it('marks only the contact logged after the page opened as fresh', () => {
   const contact = (id, reference) => ({
