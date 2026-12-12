@@ -93,6 +93,15 @@ describe('accounts', () => {
     expect(Object.keys(res.body.error.details).sort()).toEqual(['email', 'name', 'password'])
   })
 
+  it('says a missing field is required instead of naming its expected type', async () => {
+    const res = await request(app).post('/api/auth/register').send({ email: 'mira@example.com' })
+    expect(res.status).toBe(400)
+    expect(res.body.error.details).toEqual({
+      name: 'This field is required.',
+      password: 'This field is required.',
+    })
+  })
+
   it('rejects a malformed session cookie', async () => {
     const res = await request(app).get('/api/auth/me').set('Cookie', 'session=invalid')
     expect(res.status).toBe(401)

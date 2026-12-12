@@ -21,13 +21,13 @@ describe('error responses', () => {
     expect(res.body).toEqual({ error: { message: 'No route for GET /api/nope' } })
   })
 
-  it('rejects a malformed JSON body with a 400 instead of crashing', async () => {
+  it("rejects a malformed JSON body with a plain message, not the parser's", async () => {
     const res = await request(app)
       .post('/api/health')
       .set('Content-Type', 'application/json')
       .send('{"title": ')
 
     expect(res.status).toBe(400)
-    expect(res.body.error.message).toMatch(/json/i)
+    expect(res.body).toEqual({ error: { message: 'The request body is not valid JSON.' } })
   })
 })
