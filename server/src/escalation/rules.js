@@ -175,7 +175,7 @@ export function nextStep(complaint, now = new Date()) {
       return { level, name, opens, closes, source, portal }
     },
   )
-  step.brokenPromise = brokenPromise(events, today)
+  if (level === 'company') step.brokenPromise = brokenPromise(events, today)
 
   if (level === 'commission')
     return {
