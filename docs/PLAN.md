@@ -1,6 +1,6 @@
 # Redress: project plan
 
-Status on 11 Dec 2026: plan written, environment ready. The app itself is a health check so far.
+Status on 12 Dec 2026: accounts, the cases API and the escalation engine released. The client, dashboard and print view are in development.
 
 ## 1. The problem
 
@@ -14,7 +14,7 @@ The last twelve months, as reported (check each primary source before quoting a 
 - LocalCircles found dark patterns on 94% of India's most-used apps and sites (Nov 2026), and cancellation trouble among 60% of OTT subscribers (Sep 2026). [4] [5]
 - First-line support is increasingly a chatbot. In Gartner's 2026 survey, 87% of customers said companies using GenAI for service must offer a way to reach a human. [6]
 
-The escalation routes work when people use them. The Helpline got back more than ₹105 crore before anyone went to court [2], and RBI ombudsman offices disposed of 96% of their complaints [1]. But each route has entry conditions and deadlines. The RBI Ombudsman takes a complaint only after the bank has had 30 days, and it has to be filed within a year. An e-commerce platform's grievance officer must acknowledge within 48 hours and resolve within a month. A consumer commission case has a two-year limit. People lose ticket numbers, miss windows, or give up after the third round with a chatbot.
+The escalation routes work when people use them. The Helpline got back more than ₹105 crore before anyone went to court [2], and RBI ombudsman offices disposed of 96% of their complaints [1]. But each route has entry conditions and deadlines. The RBI route has separate response and filing periods. The current rule and its exceptions appear in section 5. An e-commerce platform's grievance officer must acknowledge within 48 hours and resolve within a month. A consumer commission case has a two-year limit. People lose ticket numbers, miss windows, or give up after the third round with a chatbot.
 
 The UK has Resolver, a free service that walks people through a complaint up to the ombudsman [7]. Research for this plan found nothing personal for India that tracks one complaint against these rules.
 
@@ -34,7 +34,7 @@ The user is anyone chasing a refund, reversal or repair from a bank, NBFC or pay
 | W2  | Log each contact: complaint filed, reply received, promise made ("refund in 7 working days"), follow-up, escalation filed, each with its reference number | the timeline shows it and the next step is recalculated |
 | W3  | See the next step: current level, when the next one opens, last day to file, days left                                                                    | the case page shows it, with the rule's source          |
 | W4  | See what needs action today: escalation open, promised date passed, deadline within 14 days                                                               | the dashboard lists those cases first                   |
-| W5  | Print a case file: the chronology with every reference number, to attach to an ombudsman, Helpline or e-Daakhil complaint                                 | the print view fits A4                                  |
+| W5  | Print a case file: the chronology with every reference number, to attach to an ombudsman, Helpline or e-Jagriti complaint                                 | the print view fits A4                                  |
 | W6  | Close a case as resolved (with the amount recovered) or abandoned                                                                                         | dashboard totals update                                 |
 
 ## 4. Scope
@@ -47,17 +47,17 @@ The user is anyone chasing a refund, reversal or repair from a bank, NBFC or pay
 
 ## 5. Escalation rules
 
-Rules live in `server/src/escalation/rules.js`, each with a link to its source. The engine is pure functions with unit tests. Every number below must be checked against its source while implementing; the last column tracks that.
+Rules live in `server/src/escalation/rules.js`, each with a link to its source and to the portal where the complaint is filed. Each sector returns the authority above the company with the dates it opens and closes; with the company and the consumer commission (filed on [e-Jagriti](https://e-jagriti.gov.in/)) that makes the case's ladder. The engine is pure functions with unit tests. Every number below must be checked against its source while implementing; the last column tracks that.
 
-| Sector                     | Ladder                                                                         | When the next level opens                                        | Filing window                                                    | Source                                                                       | Checked |
-| -------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------- |
-| Banks, NBFCs, payment apps | Company → RBI Ombudsman (cms.rbi.org.in) → Consumer Commission                 | rejected, unsatisfactory reply, or no reply in 30 days           | 1 year from the reply; 1 year and 30 days from complaint if none | RBI Integrated Ombudsman Scheme 2021, clause 10                              | no      |
-| Insurance                  | Insurer's grievance officer → Insurance Ombudsman (cioins.co.in) → Commission  | rejected, unsatisfactory reply, or no reply in 30 days           | 1 year from the insurer's reply                                  | Insurance Ombudsman Rules 2017, rule 14                                      | no      |
-| E-commerce                 | Grievance officer → National Consumer Helpline (1915) → Commission (e-Daakhil) | officer must acknowledge in 48 hours and resolve within 1 month  | 2 years from the cause of action                                 | Consumer Protection (E-Commerce) Rules 2020, rule 4(5); CPA 2019, section 69 | no      |
-| Airlines                   | Airline's nodal officer → AirSewa → Commission                                 | to confirm                                                       | 2 years (Commission)                                             | DGCA CAR Section 3 Series M; CPA 2019, section 69                            | no      |
-| Anything else              | Company → National Consumer Helpline → Commission                              | 30 days without resolution (a product default, not a legal rule) | 2 years                                                          | CPA 2019, section 69                                                         | no      |
+| Sector     | Ladder                                         | When the next level opens                                                                                                       | Filing window                                                                  | Source                                                                                                                                       | Checked         |
+| ---------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Banking    | Company → RBI Ombudsman                        | Unsatisfactory reply, or the longer of 30 days and the applicable payment-system period without a reply                         | 90 days from the later of expiry of the response period and last communication | [RBI 2026 FAQ, questions 16–17](https://rbi.org.in/Scripts/FAQDisplay.aspx?Id=153)                                                           | yes             |
+| Insurance  | Insurer → Insurance Ombudsman                  | Unsatisfactory decision or one calendar month without a response to the written representation                                  | One year from the decision or expiry of the response period                    | [CIO FAQ, rule 14](https://www.cioins.co.in/Faqs)                                                                                            | yes             |
+| E-commerce | Grievance officer → National Consumer Helpline | 48 hours to acknowledge and one calendar month for redress. The helpline is also available earlier.                             | Commission limitation runs separately                                          | [E-Commerce Amendment Rules 2026](https://consumeraffairs.gov.in/public/upload/files/E%20Commerce%20Amendment%20Rules%202026_1789128659.pdf) | yes             |
+| Airlines   | Airline → AirSewa                              | Dissatisfaction with the nodal officer's response or expiry of the configured category timeline. Check AirSewa for that period. | Commission limitation runs separately                                          | [Ministry of Civil Aviation](https://civilaviation.gov.in/index.php/grivance)                                                                | yes             |
+| Other      | Company → National Consumer Helpline           | 30 days is a Redress follow-up reminder                                                                                         | Commission limitation runs separately                                          | [National Consumer Helpline](https://consumerhelpline.gov.in/)                                                                               | product default |
 
-The UI labels every date with its basis, for example "Based on the RBI Integrated Ombudsman Scheme 2021. Confirm on cms.rbi.org.in before filing." Product defaults are labelled as defaults.
+The ordinary consumer commission period is two years from the cause of action. Later filings may be admitted on sufficient cause. The case form accepts a separate cause-of-action date because the first ticket can be later. Prior proceedings and other eligibility conditions require individual review. [Consumer Protection Act guidance](https://consumerhelpline.gov.in/public/knowledgebasedetails/Consumer%20Protection%20Act%202019)
 
 ## 6. Architecture
 
