@@ -91,6 +91,24 @@ dd {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--sheet);
+  font-weight: 700;
+  border-radius: 6px;
+  translate: 0 -200%;
+}
+.skip-link:focus-visible {
+  translate: 0 0;
+}
+main:focus {
+  outline: none;
+}
 .shell {
   width: min(72rem, 100% - 2.5rem);
   margin-inline: auto;

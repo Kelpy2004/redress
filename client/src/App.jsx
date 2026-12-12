@@ -78,6 +78,13 @@ const sampleExpiry = new Intl.DateTimeFormat('en-IN', {
   minute: '2-digit',
 })
 
+function skipToContent(e) {
+  e.preventDefault()
+  const main = document.querySelector('main')
+  main.tabIndex = -1
+  main.focus()
+}
+
 const menuLinks = [
   ['#/dashboard', 'Case desk'],
   ['#/cases', 'My cases'],
@@ -199,6 +206,10 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Curtain page={route.split('?')[0]} />
+      {/* The router owns the URL hash, so an #id target would change the page: focus it instead. */}
+      <a className="skip-link" href={'#' + route} onClick={skipToContent}>
+        Skip to content
+      </a>
       <header className={onSheet ? 'on-sheet' : undefined}>
         <div className="shell bar">
           <a className="brand" href={user ? '#/dashboard' : '#/'}>

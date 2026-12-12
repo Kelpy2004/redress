@@ -16,7 +16,9 @@ import { readInput } from '../lib/read-input.js'
 import { nextStep } from '../escalation/rules.js'
 
 const date = z
-  .union([z.iso.date(), z.iso.datetime({ offset: true })])
+  .union([z.iso.date(), z.iso.datetime({ offset: true })], {
+    error: (issue) => (issue.input === undefined ? undefined : 'Enter a valid date.'),
+  })
   .transform((value) => new Date(value))
 const event = z.strictObject({
   type: z.enum(eventTypes),

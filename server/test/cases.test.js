@@ -132,6 +132,33 @@ it('requires a session and rejects invalid case, event, query and path inputs', 
   await mira.delete(path + '/events/no-id').expect(404)
 })
 
+it('explains invalid numbers, dates and choices in plain words', async () => {
+  const res = await mira
+    .post('/api/cases')
+    .send({
+      ...complaint,
+      sector: 'telecom',
+      amountInr: -1,
+      bankWaitDays: 30.5,
+      causeDate: '2026-02-30',
+    })
+    .expect(400)
+  expect(res.body.error.details).toEqual({
+    sector: 'Choose one of the listed options.',
+    amountInr: 'Enter 0 or more.',
+    bankWaitDays: 'Enter a whole number.',
+    causeDate: 'Enter a valid date.',
+  })
+  const short = await mira
+    .post('/api/cases')
+    .send({ ...complaint, bankWaitDays: 20, title: 'x'.repeat(161) })
+    .expect(400)
+  expect(short.body.error.details).toEqual({
+    bankWaitDays: 'Enter 30 or more.',
+    title: 'Use at most 160 characters.',
+  })
+})
+
 it('answers a case with its escalation ladder from the stored response period', async () => {
   await mira
     .post('/api/cases')
