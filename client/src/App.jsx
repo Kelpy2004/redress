@@ -264,7 +264,7 @@ export default function App() {
         )
       ) : user ? (
         <main className="shell content">
-          <Workspace route={route} onExpired={expired} />
+          <Workspace route={route} onExpired={expired} user={user} />
         </main>
       ) : onSheet ? (
         <AccountEntry

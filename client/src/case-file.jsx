@@ -21,7 +21,7 @@ import { RiseText, Seal } from './app-motion.jsx'
 
 const replies = { rejected: 'Rejected', partial: 'Partly accepted', accepted: 'Accepted' }
 
-function Draft({ text, to }) {
+function Draft({ text, to, signed }) {
   const id = useId()
   const area = useRef(null)
   const [copied, setCopied] = useState('')
@@ -37,8 +37,8 @@ function Draft({ text, to }) {
   return (
     <div className="draft">
       <label htmlFor={id}>
-        Your complaint to {named(to.name)}, built from this case file. Fill in your name, check it,
-        then copy it into the portal.
+        Your complaint to {named(to.name)}, built from this case file.{' '}
+        {signed ? 'Check it' : 'Fill in your name, check it'}, then copy it into the portal.
       </label>
       <textarea id={id} ref={area} defaultValue={text} rows={18} spellCheck />
       <div className="buttons">
@@ -52,6 +52,54 @@ function Draft({ text, to }) {
         )}
         <output aria-live="polite">{copied}</output>
       </div>
+    </div>
+  )
+}
+
+// The two dates the ladder can't work out from the timeline, asked for right under it.
+function MissingDates({ complaint, save }) {
+  const cause = !complaint.causeDate
+  const bank = complaint.sector === 'banking' && !complaint.bankWaitDays
+  if (!cause && !bank) return null
+  return (
+    <div className="missing-dates noprint">
+      <p>
+        {cause && bank ? 'Two dates' : 'One date'} would complete this ladder. Redress won’t guess
+        them.
+      </p>
+      <Form
+        button="Complete the ladder"
+        submit={(v) =>
+          save({
+            ...(cause && { causeDate: v.causeDate }),
+            ...(bank && { bankWaitDays: Number(v.bankWaitDays) }),
+          })
+        }
+      >
+        <div className="grid">
+          {cause && (
+            <Field
+              name="causeDate"
+              label="When the problem happened"
+              type="date"
+              max={todayInIndia()}
+              hint="The consumer commission’s two-year limit runs from this date."
+              required
+            />
+          )}
+          {bank && (
+            <Field
+              name="bankWaitDays"
+              label="Days the bank has to reply"
+              type="number"
+              min="30"
+              step="1"
+              hint="30, or longer if the payment system’s rules give the bank more time."
+              required
+            />
+          )}
+        </div>
+      </Form>
     </div>
   )
 }
@@ -90,8 +138,10 @@ function Evidence({ event, fresh, overdue, onEdit, onRemove, children }) {
   )
 }
 
-export function CaseFile({ record, reload }) {
+export function CaseFile({ record, reload, user }) {
   const c = record.case
+  // A sample account's name and address are made up, so its draft keeps the placeholders.
+  const signer = user && !user.sample ? user : undefined
   const step = record.nextStep
   const [editing, setEditing] = useState(null)
   const [drafting, setDrafting] = useState(false)
@@ -272,12 +322,13 @@ export function CaseFile({ record, reload }) {
             )}
           </div>
         )}
-        {drafting && <Draft text={draftEscalation(c, step)} to={next} />}
+        {drafting && <Draft text={draftEscalation(c, step, signer)} to={next} signed={!!signer} />}
       </section>
       {step.ladder.length > 0 && (
         <section className="stand" aria-labelledby="ladder-title">
           <h2 id="ladder-title">Where the case stands</h2>
           <Ladder step={step} today={todayInIndia()} />
+          {live && <MissingDates complaint={c} save={(body) => change('', 'PATCH', body)} />}
         </section>
       )}
       <section className="evidence" aria-labelledby="evidence-title">

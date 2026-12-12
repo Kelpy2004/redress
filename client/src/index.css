@@ -1076,6 +1076,20 @@ output {
   border: 1px solid var(--rule);
   border-radius: 10px;
 }
+/* The facts the ladder is waiting on, set below it like a form stapled to the file */
+.missing-dates {
+  display: grid;
+  gap: 0.9rem;
+  margin-bottom: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--signal-wash);
+  border: 1px dashed var(--signal-ink);
+  border-radius: 8px;
+}
+.missing-dates > p {
+  color: var(--signal-ink);
+  font-weight: 700;
+}
 .timeline {
   list-style: none;
   margin: 0;

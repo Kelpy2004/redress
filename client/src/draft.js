@@ -31,8 +31,9 @@ function line(event) {
   return text
 }
 
-// A plain template, not generated text: every sentence comes from what the user logged.
-export function draftEscalation(complaint, step) {
+// A plain template, not generated text: every sentence comes from what the user logged. Without
+// a signer the closing keeps placeholders for the user to fill in.
+export function draftEscalation(complaint, step, signer) {
   const to = nextRung(step).name
   const { company } = complaint
   const events = [...complaint.events].sort((a, b) => new Date(a.date) - new Date(b.date))
@@ -56,7 +57,7 @@ export function draftEscalation(complaint, step) {
     `I request ${named(to)} to direct ${company} to ${request(complaint)}.`,
     '',
     'Yours faithfully,',
-    '[Your name]',
-    '[Your phone or email]',
+    signer?.name ?? '[Your name]',
+    signer?.email ?? '[Your phone or email]',
   ].join('\n')
 }
