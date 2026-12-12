@@ -50,6 +50,7 @@ function actionCard(action) {
 function Dashboard({ summary }) {
   const [openedAt] = useState(() => new Date())
   const { totals, actions, recent } = summary
+  const noCases = totals.open + totals.escalated + totals.resolved + totals.abandoned === 0
   return (
     <>
       <section className={'desk-band' + (actions.length ? '' : ' clear')}>
@@ -66,11 +67,13 @@ function Dashboard({ summary }) {
             <RiseText
               className="display"
               text={
-                actions.length === 0
-                  ? 'Nothing is due today.'
-                  : actions.length === 1
-                    ? 'One case needs you.'
-                    : actions.length + ' cases need you.'
+                noCases
+                  ? 'No cases yet.'
+                  : actions.length === 0
+                    ? 'Nothing is due today.'
+                    : actions.length === 1
+                      ? 'One case needs you.'
+                      : actions.length + ' cases need you.'
               }
             />
             <OpenCaseLink />
@@ -119,9 +122,11 @@ function Dashboard({ summary }) {
             </ul>
           ) : (
             <div className="empty">
-              <p>You have no follow-ups due.</p>
+              <p>{noCases ? 'Nothing to chase yet.' : 'You have no follow-ups due.'}</p>
               <small>
-                When a promise or filing date needs attention, its case will appear here.
+                {noCases
+                  ? 'Open a case with the first ticket number you were given, and Redress works out the next step.'
+                  : 'When a promise or filing date needs attention, its case will appear here.'}
               </small>
             </div>
           )}
