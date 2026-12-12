@@ -28,6 +28,8 @@ const caseSchema = new mongoose.Schema(
     description: { type: String, required: true },
     desiredOutcome: { type: String, enum: desiredOutcomes, required: true },
     amountInr: { type: Number, min: 0 },
+    causeDate: Date,
+    bankWaitDays: { type: Number, min: 30 },
     status: { type: String, enum: statuses, default: 'open' },
     amountRecoveredInr: { type: Number, min: 0, default: 0 },
     events: [eventSchema],

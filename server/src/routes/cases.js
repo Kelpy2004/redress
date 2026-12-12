@@ -13,6 +13,7 @@ import {
 } from '../models/case.js'
 import { HttpError } from '../lib/http-error.js'
 import { readInput } from '../lib/read-input.js'
+import { nextStep } from '../escalation/rules.js'
 
 const date = z
   .union([z.iso.date(), z.iso.datetime({ offset: true })])
@@ -34,6 +35,8 @@ const fields = z.strictObject({
   description: z.string().trim().min(1).max(8000),
   desiredOutcome: z.enum(desiredOutcomes),
   amountInr: z.number().nonnegative().optional(),
+  causeDate: date.nullable().optional(),
+  bankWaitDays: z.number().int().min(30).max(3650).nullable().optional(),
 })
 const opening = fields.extend({
   initialEvent: event.extend({ type: z.literal('filed') }).optional(),
@@ -87,7 +90,7 @@ casesRouter.post('/', async (req, res) => {
 
 casesRouter.get('/:id', async (req, res) => {
   const found = await Case.findOne(ownedCase(req)).orFail(caseNotFound)
-  res.json({ case: found })
+  res.json({ case: found, nextStep: nextStep(found) })
 })
 
 async function updateCase(req, update) {

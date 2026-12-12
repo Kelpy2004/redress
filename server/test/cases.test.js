@@ -131,3 +131,23 @@ it('requires a session and rejects invalid case, event, query and path inputs', 
     .expect(400)
   await mira.delete(path + '/events/no-id').expect(404)
 })
+
+it('answers a case with its escalation ladder from the stored response period', async () => {
+  await mira
+    .post('/api/cases')
+    .send({ ...complaint, bankWaitDays: 20 })
+    .expect(400)
+    .expect((res) => expect(res.body.error.details).toHaveProperty('bankWaitDays'))
+  const opened = await mira
+    .post('/api/cases')
+    .send({ ...complaint, bankWaitDays: 30, causeDate: '2026-11-28' })
+    .expect(201)
+  const fetched = await mira.get('/api/cases/' + opened.body.case._id).expect(200)
+  expect(
+    fetched.body.nextStep.ladder.map(({ name, opens, closes }) => [name, opens, closes]),
+  ).toEqual([
+    ['Company', '2026-12-01', null],
+    ['RBI Ombudsman', '2026-12-31', '2027-03-31'],
+    ['Consumer commission', null, '2028-11-28'],
+  ])
+})
