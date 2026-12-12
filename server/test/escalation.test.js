@@ -221,3 +221,20 @@ it('lets a newer promise that is still due replace an older broken one', () => {
   }
   expect(step('other', '2026-12-12', {}, [filed, broken, renewed]).brokenPromise).toBeNull()
 })
+it.each(['helpline', 'ombudsman', 'commission'])(
+  'ignores the company’s missed promise once the case is escalated to %s',
+  (level) => {
+    const missed = {
+      type: 'promise',
+      level: 'company',
+      date: '2026-12-03',
+      promisedBy: '2026-12-08',
+    }
+    const escalated = { type: 'escalated', level, date: '2026-12-10' }
+    const events = [filed, missed, escalated]
+    expect(step('other', '2026-12-12', {}, events).brokenPromise).toBeNull()
+    expect(
+      actionFor({ sector: 'other', status: 'open', events }, new Date('2026-12-12')),
+    ).toBeNull()
+  },
+)
