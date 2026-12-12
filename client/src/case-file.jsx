@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
-import { ArrowUpRightIcon, PlusIcon, PrinterIcon } from '@phosphor-icons/react'
+import { ArrowUpRightIcon, CalendarPlusIcon, PlusIcon, PrinterIcon } from '@phosphor-icons/react'
 import { api } from './api.js'
+import { deadlineEvent } from './calendar.js'
 import { CaseForm, EventForm, Field, Form } from './forms.jsx'
 import {
   channels,
@@ -54,6 +55,21 @@ function Draft({ text, to, signed }) {
       </div>
     </div>
   )
+}
+
+function downloadDeadline(complaint, step) {
+  const text = deadlineEvent({
+    caseId: complaint._id,
+    title: complaint.title,
+    date: step.deadline,
+    authority: step.deadlineFor,
+    url: `${window.location.origin}${window.location.pathname}#/cases/${complaint._id}`,
+  })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }))
+  link.download = `redress-last-day-${step.deadline}.ics`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href))
 }
 
 // The two dates the ladder can't work out from the timeline, asked for right under it.
@@ -310,6 +326,11 @@ export function CaseFile({ record, reload, user }) {
             <button type="button" aria-expanded={drafting} onClick={() => setDrafting(!drafting)}>
               {drafting ? 'Hide the draft' : 'Draft my escalation'}
             </button>
+            {step.deadline && step.daysLeft >= 0 && (
+              <button type="button" className="quiet" onClick={() => downloadDeadline(c, step)}>
+                <CalendarPlusIcon aria-hidden="true" size={16} /> Add the last day to my calendar
+              </button>
+            )}
             {step.source && (
               <a href={step.source} target="_blank" rel="noreferrer">
                 Read the rule <ArrowUpRightIcon aria-hidden="true" size={14} />
