@@ -369,6 +369,26 @@ footer strong {
   border-color: var(--due-ink);
   color: var(--due-ink);
 }
+/* Marks a sample account, in the violet the app uses for things that are on record */
+.sample-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem max(1.25rem, (100% - 72rem) / 2);
+  background: var(--stamp-wash);
+  border-bottom: 1px solid #cdc8ec;
+  color: var(--stamp);
+  font-weight: 600;
+}
+.sample-note button.link {
+  color: var(--stamp);
+}
+.sample-error {
+  flex-basis: 100%;
+  color: var(--due-ink);
+}
 output {
   display: block;
   padding: 3rem 0;

@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { animate, useInView, useReducedMotion } from 'motion/react'
 import { ArrowUpRightIcon } from '@phosphor-icons/react'
+import { api } from './api.js'
 import { ExampleCase } from './example-case.jsx'
 import { HeroBackdrop } from './hero-backdrop.jsx'
 import { TicketDeck } from './ticket-deck.jsx'
@@ -60,11 +61,14 @@ function Figure({ to, decimals = 0, prefix = '', suffix = '' }) {
   const style = { decimals, prefix, suffix }
   useEffect(() => {
     if (!seen || reduced) return
+    // Stopping the animation on unmount sends one last update after React has cleared the ref,
+    // so write to the node captured here.
+    const node = ref.current
     const counting = animate(0, to, {
       duration: 1.6,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (n) => {
-        ref.current.textContent = formatFigure(n, { decimals, prefix, suffix })
+        node.textContent = formatFigure(n, { decimals, prefix, suffix })
       },
     })
     return () => counting.stop()
@@ -87,7 +91,36 @@ function formatFigure(n, { decimals, prefix, suffix }) {
   return prefix + number.format(n) + suffix
 }
 
-export function Landing() {
+// Opens a ready-made account with six cases, so a visitor sees the ladder without typing anything.
+function SampleAccount({ onSignIn }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function open() {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await api('/auth/sample', { method: 'POST' })
+      onSignIn(res.user)
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <button className="button secondary" onClick={open} disabled={busy}>
+        {busy ? 'Opening…' : 'Try a sample account'}
+      </button>
+      {error && (
+        <p className="sample-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  )
+}
+
+export function Landing({ onSignIn }) {
   return (
     <main className="landing">
       <HeroBackdrop labelledBy="hero-title">
@@ -106,6 +139,7 @@ export function Landing() {
               <a href="#/register" className="button">
                 Open a case file
               </a>
+              <SampleAccount onSignIn={onSignIn} />
               <a href="#/example">Watch a case climb</a>
             </div>
           </div>

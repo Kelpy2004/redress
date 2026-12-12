@@ -71,6 +71,13 @@ function AccountEntry({ onSignIn, register }) {
     </main>
   )
 }
+const sampleExpiry = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+})
+
 const menuLinks = [
   ['#/dashboard', 'Case desk'],
   ['#/cases', 'My cases'],
@@ -238,6 +245,17 @@ export default function App() {
           </button>
         </div>
       )}
+      {user?.sample && (
+        <div className="sample-note noprint">
+          <p>
+            You are in a sample account. Its cases are made up, and it is deleted on{' '}
+            {sampleExpiry.format(new Date(user.expiresAt))}.
+          </p>
+          <button className="link" onClick={logout}>
+            Sign out and open your own
+          </button>
+        </div>
+      )}
       {user === undefined ? (
         !error && (
           <main className="shell">
@@ -257,7 +275,12 @@ export default function App() {
           }}
         />
       ) : (
-        <Landing />
+        <Landing
+          onSignIn={(account) => {
+            setUser(account)
+            window.location.hash = '/dashboard'
+          }}
+        />
       )}
       {!onSheet && (
         <footer className="shell noprint">

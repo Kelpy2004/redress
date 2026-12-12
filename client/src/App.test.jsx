@@ -73,6 +73,32 @@ it('says nothing is due when there are cases but none needs action', async () =>
   expect(await screen.findByText(/no follow-ups due/i)).toBeInTheDocument()
   expect(screen.getAllByText(/nothing is due today/i).length).toBeGreaterThan(0)
 })
+it('opens a sample account from the landing page and says it is one', async () => {
+  const fetch = vi.fn(async (path) => {
+    if (path.endsWith('/me'))
+      return Response.json({ error: { message: 'Please sign in.' } }, { status: 401 })
+    if (path.endsWith('/sample')) {
+      return Response.json(
+        { user: { name: 'Sample user', sample: true, expiresAt: '2026-12-13T09:00:00.000Z' } },
+        { status: 201 },
+      )
+    }
+    return Response.json({
+      totals: { open: 5, escalated: 0, resolved: 1, abandoned: 0, atStake: 32728, recovered: 1499 },
+      actions: [],
+      recent: [],
+    })
+  })
+  vi.stubGlobal('fetch', fetch)
+  render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Try a sample account' }))
+  expect(await screen.findByText(/you are in a sample account/i)).toBeInTheDocument()
+  expect(fetch).toHaveBeenCalledWith(
+    '/api/auth/sample',
+    expect.objectContaining({ method: 'POST' }),
+  )
+  expect(screen.getByRole('button', { name: 'Sign out and open your own' })).toBeInTheDocument()
+})
 it('marks only the contact logged after the page opened as fresh', () => {
   const contact = (id, reference) => ({
     _id: id,

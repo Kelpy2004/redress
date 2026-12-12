@@ -33,9 +33,11 @@ const caseSchema = new mongoose.Schema(
     status: { type: String, enum: statuses, default: 'open' },
     amountRecoveredInr: { type: Number, min: 0, default: 0 },
     events: [eventSchema],
+    expiresAt: Date,
   },
   { timestamps: true, versionKey: false },
 )
 
 caseSchema.index({ userId: 1, status: 1, updatedAt: -1 })
+caseSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 })
 export const Case = mongoose.model('Case', caseSchema)
