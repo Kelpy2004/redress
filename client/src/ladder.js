@@ -13,6 +13,7 @@ export const named = (name) => phrases[name] || name
 
 // The engine's levels map onto three rungs: the company, its sector's authority, the commission.
 const rungIndex = (level) => (level === 'company' ? 0 : level === 'commission' ? 2 : 1)
+export const currentRung = (step) => rungIndex(step.level)
 
 export function nextRung(step) {
   return step.ladder[rungIndex(step.level) + 1] || null

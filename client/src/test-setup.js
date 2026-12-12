@@ -15,3 +15,10 @@ globalThis.IntersectionObserver = class {
   unobserve() {}
   disconnect() {}
 }
+
+// Nor ResizeObserver, which the smooth scroll uses to measure the page.
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}

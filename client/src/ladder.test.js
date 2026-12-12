@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { instruction, ladderLayout, summary, urgency } from './ladder.js'
+import { currentRung, instruction, ladderLayout, summary, urgency } from './ladder.js'
 
 const ladder = [
   { level: 'company', name: 'Company', opens: '2026-12-01', closes: null },
@@ -72,6 +72,14 @@ describe('summary', () => {
     expect(summary({ ...waiting, brokenPromise: '2026-12-08' })).toBe('Promise missed 8 Dec 2026')
     expect(summary(ready)).toBe('RBI Ombudsman open now')
     expect(summary(waiting)).toBe('RBI Ombudsman opens 31 Dec 2026')
+  })
+})
+
+describe('currentRung', () => {
+  it('places a case on the rung its level names', () => {
+    expect(currentRung({ level: 'company' })).toBe(0)
+    expect(currentRung({ level: 'ombudsman' })).toBe(1)
+    expect(currentRung({ level: 'commission' })).toBe(2)
   })
 })
 

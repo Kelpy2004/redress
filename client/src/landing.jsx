@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { animate, useInView, useReducedMotion } from 'motion/react'
 import { ArrowUpRightIcon } from '@phosphor-icons/react'
-import { displayDate } from './case-labels.js'
 import { ExampleCase } from './example-case.jsx'
-import { exampleStep } from './examples.js'
 import { HeroBackdrop } from './hero-backdrop.jsx'
-import { Ladder } from './ladder.jsx'
+import { TicketDeck } from './ticket-deck.jsx'
+import { sampleCards } from './tickets.js'
 
 const figures = [
   {
@@ -89,15 +88,15 @@ function formatFigure(n, { decimals, prefix, suffix }) {
 }
 
 export function Landing() {
-  const hero = exampleStep('Banking', 2)
   return (
     <main className="landing">
       <HeroBackdrop labelledBy="hero-title">
         <div className="hero shell">
-          <h1 id="hero-title">
-            Every complaint has a ladder. Know your next rung, and its last day.
-          </h1>
+          <TicketDeck cards={sampleCards} />
           <div className="hero-side">
+            <h1 id="hero-title">
+              Every complaint has a ladder. Know your next rung, and its last day.
+            </h1>
             <p>
               Log the tickets, replies and promises from a complaint against a bank, insurer, shop
               or airline. Redress works out when you can go over the company’s head, to whom, and by
@@ -109,13 +108,6 @@ export function Landing() {
               </a>
               <a href="#/example">Watch a case climb</a>
             </div>
-          </div>
-          <div className="hero-ladder">
-            <Ladder step={hero.step} today={hero.today} />
-            <p className="sample-title">
-              Sample case on {displayDate(hero.today)}: the bank promised a refund by 19 Nov and
-              missed it. The RBI Ombudsman is open.
-            </p>
           </div>
         </div>
       </HeroBackdrop>

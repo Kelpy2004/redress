@@ -1,0 +1,88 @@
+import { displayDate, money } from './case-labels.js'
+
+// Sample complaint tickets for the landing page, as on 12 Dec 2026. Dates follow the same rules
+// the server uses: RBI from the bank's response period, the Insurance Ombudsman a month after the
+// insurer's reply, the Helpline 30 days after filing, the commission two years from the cause.
+const samples = [
+  {
+    ref: 'BK-1084',
+    company: 'Example Bank',
+    issue: 'UPI payment debited twice',
+    caption: 'Debited twice.',
+    amount: 1240,
+    filed: '2026-11-04',
+    rungs: ['Bank', 'RBI Ombudsman', 'Commission'],
+    at: 1,
+    next: 'RBI Ombudsman, open now',
+    lastDay: '2027-03-04',
+    lastFor: 'RBI Ombudsman',
+    tone: 'due',
+    wash: '#fbe4e1',
+  },
+  {
+    ref: 'AL-55120',
+    company: 'Example Airline',
+    issue: 'Refund for a cancelled flight',
+    caption: 'Flight cancelled.',
+    amount: 8450,
+    filed: '2026-11-20',
+    rungs: ['Airline', 'AirSewa', 'Commission'],
+    at: 1,
+    next: 'AirSewa, open since the refusal',
+    lastDay: '2028-11-18',
+    lastFor: 'Commission',
+    tone: 'stamp',
+    wash: '#ecebf7',
+  },
+  {
+    ref: 'MP-30917',
+    company: 'Example Marketplace',
+    issue: 'Delivery fee charged twice',
+    caption: 'Charged twice.',
+    amount: 850,
+    filed: '2026-12-02',
+    rungs: ['Seller', 'Helpline', 'Commission'],
+    at: 0,
+    next: 'Consumer Helpline from 1 Jan 2027',
+    lastDay: '2028-11-28',
+    lastFor: 'Commission',
+    tone: 'open',
+    wash: '#fdf0c4',
+  },
+  {
+    ref: 'IN-77342',
+    company: 'Example Insurer',
+    issue: 'Health claim partly rejected',
+    caption: 'Claim cut short.',
+    amount: 64000,
+    filed: '2026-10-21',
+    rungs: ['Insurer', 'Insurance Ombudsman', 'Commission'],
+    at: 1,
+    next: 'Insurance Ombudsman, open now',
+    lastDay: '2027-12-10',
+    lastFor: 'Insurance Ombudsman',
+    tone: 'done',
+    wash: '#e2efe7',
+  },
+]
+
+export const sampleCards = samples.map((t) => ({
+  caption: t.caption,
+  wash: t.wash,
+  ticket: {
+    tone: t.tone,
+    kind: 'Complaint ticket',
+    code: t.ref,
+    title: t.issue,
+    sub: `${t.company}, filed ${displayDate(t.filed)}`,
+    rungs: t.rungs,
+    now: t.at,
+    next: 'Next: ' + t.next,
+    stub: {
+      big: money(t.amount),
+      label: 'at stake',
+      dateLabel: 'Last day, ' + t.lastFor,
+      date: displayDate(t.lastDay),
+    },
+  },
+}))

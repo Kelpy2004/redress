@@ -16,6 +16,8 @@ import {
 import { draftEscalation } from './draft.js'
 import { instruction, named, nextRung, urgency } from './ladder.js'
 import { Ladder } from './ladder.jsx'
+import { motion } from 'motion/react'
+import { RiseText, Seal } from './app-motion.jsx'
 
 const replies = { rejected: 'Rejected', partial: 'Partly accepted', accepted: 'Accepted' }
 
@@ -99,6 +101,8 @@ export function CaseFile({ record, reload }) {
   const next = nextRung(step)
   const { headline, detail } = instruction(step)
   const tone = urgency(step)
+  const live = c.status === 'open' || c.status === 'escalated'
+  const headTone = live ? tone || 'stamp' : 'done'
   async function change(suffix, method, body) {
     await api(path + suffix, { method, body })
     setEditing(null)
@@ -154,35 +158,49 @@ export function CaseFile({ record, reload }) {
           Delete
         </button>
       </div>
-      <header className="file-head">
-        <h1>{c.title}</h1>
-        <dl className="facts">
-          <div>
-            <dt>Company</dt>
-            <dd>{c.company}</dd>
+      <div className="file-band" data-tone={headTone}>
+        <motion.header
+          className="file-head ticket"
+          data-tone={headTone}
+          initial={{ scale: 0.9, rotate: -3, y: 30, opacity: 0 }}
+          animate={{ scale: 1, rotate: -0.6, y: 0, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 90, damping: 16, delay: 0.2 }}
+        >
+          <div className="ticket-main">
+            <p className="ticket-kind">
+              Case file <span className="ref">{sectors[c.sector]}</span>
+            </p>
+            <RiseText key={c.title} className="display" text={c.title} />
+            <dl className="facts">
+              <div>
+                <dt>Company</dt>
+                <dd>{c.company}</dd>
+              </div>
+              <div>
+                <dt>Wants</dt>
+                <dd>{outcomes[c.desiredOutcome]}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>
+                  <span className={'status ' + c.status}>{statuses[c.status]}</span>
+                </dd>
+              </div>
+            </dl>
+            <p className="description">{c.description}</p>
           </div>
-          <div>
-            <dt>Sector</dt>
-            <dd>{sectors[c.sector]}</dd>
+          <div className="ticket-stub">
+            <strong>{money(c.amountInr)}</strong>
+            <span>at stake</span>
+            {c.status === 'resolved' && (
+              <small>
+                Recovered
+                <b>{money(c.amountRecoveredInr)}</b>
+              </small>
+            )}
           </div>
-          <div>
-            <dt>At stake</dt>
-            <dd>{money(c.amountInr)}</dd>
-          </div>
-          <div>
-            <dt>Wants</dt>
-            <dd>{outcomes[c.desiredOutcome]}</dd>
-          </div>
-          <div>
-            <dt>Status</dt>
-            <dd>
-              <span className={'status ' + c.status}>{statuses[c.status]}</span>
-              {c.status === 'resolved' && ', ' + money(c.amountRecoveredInr) + ' recovered'}
-            </dd>
-          </div>
-        </dl>
-        <p className="description">{c.description}</p>
-      </header>
+        </motion.header>
+      </div>
       {error && <p role="alert">{error}</p>}
       {editing === 'case' && (
         <section className="editor" aria-label="Edit case">
@@ -224,6 +242,9 @@ export function CaseFile({ record, reload }) {
         </section>
       )}
       <section className={'next ' + (tone || 'quiet')} aria-labelledby="next-step">
+        {step.deadline && Number.isFinite(step.daysLeft) && (
+          <Seal days={step.daysLeft} tone={tone} rim={'Last day ' + displayDate(step.deadline)} />
+        )}
         <h2 id="next-step" key={headline}>
           {headline}
         </h2>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRightIcon } from '@phosphor-icons/react'
 import { displayDate } from './case-labels.js'
-import { ladderLayout, summary, urgency } from './ladder.js'
+import { ladderLayout } from './ladder.js'
 
 const stateText = {
   passed: 'Done',
@@ -116,27 +116,5 @@ export function Ladder({ step, today }) {
         </p>
       )}
     </figure>
-  )
-}
-
-// Three rising steps, one per rung, coloured by state: the ladder at the size of a list row.
-export function LadderMini({ step }) {
-  const tone = urgency(step) || 'quiet'
-  if (!step.ladder.length) return <span className="mini-text">{step.title}</span>
-  const current = step.level === 'company' ? 0 : step.level === 'commission' ? 2 : 1
-  return (
-    <span className={'mini ' + tone}>
-      <span className="steps" aria-hidden="true">
-        {step.ladder.map((rung, i) => (
-          <i
-            key={rung.level}
-            className={
-              i < current ? 'passed' : i === current ? 'current' : i === current + 1 ? 'up' : ''
-            }
-          />
-        ))}
-      </span>
-      <span className="mini-text">{summary(step)}</span>
-    </span>
   )
 }
