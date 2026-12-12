@@ -150,4 +150,7 @@ it('answers a case with its escalation ladder from the stored response period', 
     ['RBI Ombudsman', '2026-12-31', '2027-03-31'],
     ['Consumer commission', null, '2028-11-28'],
   ])
+  const listed = await mira.get('/api/cases').expect(200)
+  const row = listed.body.cases.find((c) => c._id === opened.body.case._id)
+  expect(row.nextStep.ladder[1]).toMatchObject({ name: 'RBI Ombudsman', opens: '2026-12-31' })
 })

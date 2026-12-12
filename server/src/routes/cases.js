@@ -75,7 +75,7 @@ casesRouter.get('/', async (req, res) => {
     updatedAt: -1,
     _id: -1,
   })
-  res.json({ cases })
+  res.json({ cases: cases.map((c) => ({ ...c.toJSON(), nextStep: nextStep(c) })) })
 })
 
 casesRouter.post('/', async (req, res) => {
