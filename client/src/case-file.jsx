@@ -328,7 +328,7 @@ export function CaseFile({ record, reload, user }) {
             </button>
             {step.deadline && step.daysLeft >= 0 && (
               <button type="button" className="quiet" onClick={() => downloadDeadline(c, step)}>
-                <CalendarPlusIcon aria-hidden="true" size={16} /> Add the last day to my calendar
+                <CalendarPlusIcon aria-hidden="true" size={16} /> Add to my calendar
               </button>
             )}
             {step.source && (

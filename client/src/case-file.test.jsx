@@ -72,7 +72,7 @@ it('downloads the last filing day as a calendar file', async () => {
     expect(this.href).toBe('blob:calendar')
   })
   render(<CaseFile record={record} />)
-  fireEvent.click(screen.getByRole('button', { name: 'Add the last day to my calendar' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Add to my calendar' }))
   expect(click).toHaveBeenCalledOnce()
   expect(saved.type).toBe('text/calendar')
   expect(await saved.text()).toContain('SUMMARY:Last day for the RBI Ombudsman: Duplicate charge')
