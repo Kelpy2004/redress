@@ -45,6 +45,19 @@ it('shows the landing page and a retry when the API answers with an empty error'
     screen.getByRole('heading', { level: 1, name: /every complaint has a ladder/i }),
   ).toBeInTheDocument()
 })
+it('renders the sign-in page without a duplicate React key', async () => {
+  window.history.replaceState(null, '', '#/login')
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Response.json({ error: { message: 'Please sign in.' } }, { status: 401 })),
+  )
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+  render(<App />)
+  await screen.findByLabelText('Email')
+  expect(errors.mock.calls.filter(([message]) => /same key/.test(message))).toEqual([])
+  errors.mockRestore()
+})
+
 it('skips past the header to the page content without changing the route', async () => {
   window.history.replaceState(null, '', '#/login')
   vi.stubGlobal(
