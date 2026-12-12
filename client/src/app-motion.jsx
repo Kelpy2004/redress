@@ -105,11 +105,13 @@ export function Count({ value, format = String }) {
   const reduced = useReducedMotion()
   useEffect(() => {
     if (!seen || reduced) return
+    // Stopping on unmount sends a last update after the ref is cleared; write to this node.
+    const node = ref.current
     const counting = animate(0, value, {
       duration: 1.4,
       ease,
       onUpdate: (n) => {
-        ref.current.textContent = format(Math.round(n))
+        node.textContent = format(Math.round(n))
       },
     })
     return () => counting.stop()

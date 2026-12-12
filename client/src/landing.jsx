@@ -60,11 +60,14 @@ function Figure({ to, decimals = 0, prefix = '', suffix = '' }) {
   const style = { decimals, prefix, suffix }
   useEffect(() => {
     if (!seen || reduced) return
+    // Stopping the animation on unmount sends one last update after React has cleared the ref,
+    // so write to the node captured here.
+    const node = ref.current
     const counting = animate(0, to, {
       duration: 1.6,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (n) => {
-        ref.current.textContent = formatFigure(n, { decimals, prefix, suffix })
+        node.textContent = formatFigure(n, { decimals, prefix, suffix })
       },
     })
     return () => counting.stop()
