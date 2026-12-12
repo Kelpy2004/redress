@@ -56,6 +56,54 @@ function Draft({ text, to, signed }) {
   )
 }
 
+// The two dates the ladder can't work out from the timeline, asked for right under it.
+function MissingDates({ complaint, save }) {
+  const cause = !complaint.causeDate
+  const bank = complaint.sector === 'banking' && !complaint.bankWaitDays
+  if (!cause && !bank) return null
+  return (
+    <div className="missing-dates noprint">
+      <p>
+        {cause && bank ? 'Two dates' : 'One date'} would complete this ladder. Redress won’t guess
+        them.
+      </p>
+      <Form
+        button="Complete the ladder"
+        submit={(v) =>
+          save({
+            ...(cause && { causeDate: v.causeDate }),
+            ...(bank && { bankWaitDays: Number(v.bankWaitDays) }),
+          })
+        }
+      >
+        <div className="grid">
+          {cause && (
+            <Field
+              name="causeDate"
+              label="When the problem happened"
+              type="date"
+              max={todayInIndia()}
+              hint="The consumer commission’s two-year limit runs from this date."
+              required
+            />
+          )}
+          {bank && (
+            <Field
+              name="bankWaitDays"
+              label="Days the bank has to reply"
+              type="number"
+              min="30"
+              step="1"
+              hint="30, or longer if the payment system’s rules give the bank more time."
+              required
+            />
+          )}
+        </div>
+      </Form>
+    </div>
+  )
+}
+
 function Evidence({ event, fresh, overdue, onEdit, onRemove, children }) {
   return (
     <li className={fresh ? 'fresh' : undefined}>
@@ -280,6 +328,7 @@ export function CaseFile({ record, reload, user }) {
         <section className="stand" aria-labelledby="ladder-title">
           <h2 id="ladder-title">Where the case stands</h2>
           <Ladder step={step} today={todayInIndia()} />
+          {live && <MissingDates complaint={c} save={(body) => change('', 'PATCH', body)} />}
         </section>
       )}
       <section className="evidence" aria-labelledby="evidence-title">
