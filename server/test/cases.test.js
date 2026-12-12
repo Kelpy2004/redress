@@ -150,4 +150,28 @@ it('answers a case with its escalation ladder from the stored response period', 
     ['RBI Ombudsman', '2026-12-31', '2027-03-31'],
     ['Consumer commission', null, '2028-11-28'],
   ])
+  const listed = await mira.get('/api/cases').expect(200)
+  const row = listed.body.cases.find((c) => c._id === opened.body.case._id)
+  expect(row.nextStep.ladder[1]).toMatchObject({ name: 'RBI Ombudsman', opens: '2026-12-31' })
+})
+
+it('shows only the signed-in owner’s totals and overdue promises', async () => {
+  const created = await ravi.post('/api/cases').send(complaint).expect(201)
+  const path = '/api/cases/' + created.body.case._id
+  await ravi
+    .post(path + '/events')
+    .send({ ...filed, type: 'promise', date: '2020-01-01', promisedBy: '2020-01-08' })
+    .expect(201)
+  const first = await ravi.get('/api/dashboard').expect(200)
+  expect(first.body).toMatchObject({
+    totals: { open: 1, atStake: 650, recovered: 0 },
+    actions: [{ id: created.body.case._id, reason: 'Promise overdue' }],
+  })
+  await ravi.patch(path).send({ status: 'resolved', amountRecoveredInr: 600 }).expect(200)
+  const final = await ravi.get('/api/dashboard').expect(200)
+  expect(final.body).toMatchObject({
+    totals: { open: 0, resolved: 1, atStake: 0, recovered: 600 },
+    recent: [{ _id: created.body.case._id, status: 'resolved', company: 'Example Bank' }],
+    actions: [],
+  })
 })
