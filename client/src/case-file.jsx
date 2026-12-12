@@ -21,7 +21,7 @@ import { RiseText, Seal } from './app-motion.jsx'
 
 const replies = { rejected: 'Rejected', partial: 'Partly accepted', accepted: 'Accepted' }
 
-function Draft({ text, to }) {
+function Draft({ text, to, signed }) {
   const id = useId()
   const area = useRef(null)
   const [copied, setCopied] = useState('')
@@ -37,8 +37,8 @@ function Draft({ text, to }) {
   return (
     <div className="draft">
       <label htmlFor={id}>
-        Your complaint to {named(to.name)}, built from this case file. Fill in your name, check it,
-        then copy it into the portal.
+        Your complaint to {named(to.name)}, built from this case file.{' '}
+        {signed ? 'Check it' : 'Fill in your name, check it'}, then copy it into the portal.
       </label>
       <textarea id={id} ref={area} defaultValue={text} rows={18} spellCheck />
       <div className="buttons">
@@ -90,8 +90,10 @@ function Evidence({ event, fresh, overdue, onEdit, onRemove, children }) {
   )
 }
 
-export function CaseFile({ record, reload }) {
+export function CaseFile({ record, reload, user }) {
   const c = record.case
+  // A sample account's name and address are made up, so its draft keeps the placeholders.
+  const signer = user && !user.sample ? user : undefined
   const step = record.nextStep
   const [editing, setEditing] = useState(null)
   const [drafting, setDrafting] = useState(false)
@@ -272,7 +274,7 @@ export function CaseFile({ record, reload }) {
             )}
           </div>
         )}
-        {drafting && <Draft text={draftEscalation(c, step)} to={next} />}
+        {drafting && <Draft text={draftEscalation(c, step, signer)} to={next} signed={!!signer} />}
       </section>
       {step.ladder.length > 0 && (
         <section className="stand" aria-labelledby="ladder-title">

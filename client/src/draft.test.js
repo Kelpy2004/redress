@@ -72,6 +72,11 @@ it('builds the complaint for the next authority from the case and its timeline',
   )
 })
 
+it('signs the complaint with the account holder’s name and email', () => {
+  const text = draftEscalation(complaint, step, { name: 'Mira Shah', email: 'mira@example.org' })
+  expect(text.split('\n').slice(-3)).toEqual(['Yours faithfully,', 'Mira Shah', 'mira@example.org'])
+})
+
 it('addresses the consumer commission once the case is with the ombudsman', () => {
   const text = draftEscalation(
     { ...complaint, desiredOutcome: 'repair', events: [] },

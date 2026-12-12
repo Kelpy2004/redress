@@ -258,7 +258,7 @@ function CaseList({ cases, query }) {
   )
 }
 
-export function Workspace({ route, onExpired }) {
+export function Workspace({ route, onExpired, user }) {
   const [version, setVersion] = useState(0)
   const [state, setState] = useState({})
   const [path, query = ''] = route.split('?')
@@ -309,5 +309,7 @@ export function Workspace({ route, onExpired }) {
   if (endpoint === '/dashboard') return <Dashboard summary={state.value} />
   if (path === '/cases')
     return <CaseList cases={state.value.cases} query={new URLSearchParams(query)} />
-  return <CaseFile key={path} record={state.value} reload={() => setVersion(version + 1)} />
+  return (
+    <CaseFile key={path} record={state.value} reload={() => setVersion(version + 1)} user={user} />
+  )
 }
