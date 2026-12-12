@@ -45,6 +45,17 @@ it('shows the landing page and a retry when the API answers with an empty error'
     screen.getByRole('heading', { level: 1, name: /every complaint has a ladder/i }),
   ).toBeInTheDocument()
 })
+it('skips past the header to the page content without changing the route', async () => {
+  window.history.replaceState(null, '', '#/login')
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Response.json({ error: { message: 'Please sign in.' } }, { status: 401 })),
+  )
+  render(<App />)
+  fireEvent.click(await screen.findByRole('link', { name: 'Skip to content' }))
+  expect(document.activeElement).toBe(screen.getByRole('main'))
+  expect(window.location.hash).toBe('#/login')
+})
 const signedInWith = (totals) =>
   vi.stubGlobal(
     'fetch',
