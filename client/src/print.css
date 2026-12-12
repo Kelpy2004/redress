@@ -19,6 +19,18 @@
   [role='alert'] {
     display: none !important;
   }
+  .desk-band,
+  .curtain,
+  .ticket-opening,
+  .backdrop,
+  .menu,
+  .menu-button {
+    display: none !important;
+  }
+  main,
+  .file-band {
+    background: none !important;
+  }
   main.shell.content {
     width: 100%;
     padding: 0;
@@ -26,8 +38,49 @@
   .file {
     gap: 6mm;
   }
-  .file-head h1 {
+  .file-band {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  /* The case ticket prints as plain text: Motion sets its tilt and fade inline, hence !important. */
+  .file-head.ticket {
+    display: block;
+    width: 100%;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none;
+    mask: none;
+    background: none;
+  }
+  .file-head .ticket-main {
+    padding: 0 0 3mm;
+    border-top: 0;
+    border-bottom: 0.3mm solid #999;
+    border-radius: 0;
+  }
+  .file-head .ticket-stub {
+    display: flex;
+    gap: 2mm;
+    align-items: baseline;
+    padding: 3mm 0 0;
+    border: 0;
+    text-align: left;
+  }
+  .file-head .ticket-stub strong {
+    font-size: 12pt;
+  }
+  .file-head .ticket-stub small {
+    display: flex;
+    gap: 2mm;
+    margin: 0 0 0 4mm;
+  }
+  .file-head .display {
     font-size: 20pt;
+    line-height: 1.1;
+  }
+  .evidence .section-head {
+    break-after: avoid;
   }
   .next,
   .stand {
@@ -35,6 +88,13 @@
     background: white;
     border-color: #999;
     break-inside: avoid;
+  }
+  .seal {
+    display: none;
+  }
+  .next:has(.seal) {
+    padding: 3mm 4mm;
+    min-height: 0;
   }
   .next h2 {
     font-size: 15pt;
