@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { animate, useInView, useReducedMotion } from 'motion/react'
 import { ArrowUpRightIcon } from '@phosphor-icons/react'
+import { api } from './api.js'
 import { ExampleCase } from './example-case.jsx'
 import { HeroBackdrop } from './hero-backdrop.jsx'
 import { TicketDeck } from './ticket-deck.jsx'
@@ -90,7 +91,36 @@ function formatFigure(n, { decimals, prefix, suffix }) {
   return prefix + number.format(n) + suffix
 }
 
-export function Landing() {
+// Opens a ready-made account with six cases, so a visitor sees the ladder without typing anything.
+function SampleAccount({ onSignIn }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function open() {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await api('/auth/sample', { method: 'POST' })
+      onSignIn(res.user)
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <button className="button secondary" onClick={open} disabled={busy}>
+        {busy ? 'Opening…' : 'Try a sample account'}
+      </button>
+      {error && (
+        <p className="sample-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  )
+}
+
+export function Landing({ onSignIn }) {
   return (
     <main className="landing">
       <HeroBackdrop labelledBy="hero-title">
@@ -109,6 +139,7 @@ export function Landing() {
               <a href="#/register" className="button">
                 Open a case file
               </a>
+              <SampleAccount onSignIn={onSignIn} />
               <a href="#/example">Watch a case climb</a>
             </div>
           </div>
