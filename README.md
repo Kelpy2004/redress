@@ -2,6 +2,13 @@
 
 Track a consumer complaint from the first ticket to the ombudsman.
 
+[![CI](https://github.com/Kelpy2004/redress/actions/workflows/ci.yml/badge.svg)](https://github.com/Kelpy2004/redress/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Kelpy2004/redress)](https://github.com/Kelpy2004/redress/releases)
+
+**[Live demo](https://redress-ccta.onrender.com)** · [Project plan](docs/PLAN.md) · [Code0 activity log](docs/CODE0_LOG.md) · [Releases](https://github.com/Kelpy2004/redress/releases)
+
+The demo runs on Render's free plan, which sleeps when idle: the first visit can take up to a minute. **Example files** on the home page show sample cases without an account.
+
 ![A case file: the next step, the escalation ladder on a time grid, and the contact history with reference numbers](docs/screenshots/case-file.png)
 
 ## Problem
@@ -16,6 +23,7 @@ Redress keeps a private file for each complaint and works out when the next leve
 - A case file for each one: company, sector, amount at stake, the outcome you want
 - A timeline of every contact, with ticket numbers and promised dates
 - The next escalation step for each case, with the rule behind it and a link to its source
+- A drafted complaint to the next authority, built from the case file, to copy into its portal
 - A case desk that lists what needs action today: an escalation that is open, a promise the company missed, a deadline within 14 days
 - A printable case file to attach to an ombudsman, Helpline or e-Jagriti complaint
 
@@ -124,6 +132,17 @@ A promise from the company ("refund in 7 working days") does not change these pe
 | ![A sample case climbing its ladder one contact at a time](docs/screenshots/example.png)     | ![The printed case file on A4](docs/screenshots/print.png)                                                    |
 | Sample cases, no account needed                                                              | Print view                                                                                                    |
 
+**Draft my escalation.** The complaint to the next authority, written from the case file with every date, reference number and missed promise, ready to copy into the portal.
+
+![The drafted complaint to the National Consumer Helpline, with Copy text and a link to the portal](docs/screenshots/draft.png)
+
+**On a phone.**
+
+<p>
+  <img src="docs/screenshots/mobile-dashboard.png" width="260" alt="The case desk on a phone: a ticket for the case that needs action first">
+  <img src="docs/screenshots/mobile-case.png" width="260" alt="A case file on a phone, with the next step below the case ticket">
+</p>
+
 The companies in the screenshots are made up.
 
 ## Manual check
@@ -137,6 +156,20 @@ Run these against `npm run dev` with a fresh account before a release. They are 
 5. **Print the case file.** Choose **Print** and save as an A4 PDF. Every reference number is there, and no contact is split across a page.
 6. **Close the case.** Choose **Change status**, pick **Resolved** and enter the amount recovered. The totals on the case desk change.
 
+## How it was built
+
+The work was planned in [docs/PLAN.md](docs/PLAN.md) and split into milestones, each with a GitHub issue. Every milestone went through a pull request with CI before it was merged and tagged.
+
+| Release                                                            | Milestone                                                       | Pull requests                                                                                                                                                 |
+| ------------------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [v0.1.0](https://github.com/Kelpy2004/redress/releases/tag/v0.1.0) | Tooling, API skeleton, client and CI                            | [#1](https://github.com/Kelpy2004/redress/pull/1)                                                                                                             |
+| [v0.2.0](https://github.com/Kelpy2004/redress/releases/tag/v0.2.0) | Accounts and session authentication                             | [#8](https://github.com/Kelpy2004/redress/pull/8)                                                                                                             |
+| [v0.3.0](https://github.com/Kelpy2004/redress/releases/tag/v0.3.0) | Cases and their contact history                                 | [#9](https://github.com/Kelpy2004/redress/pull/9)                                                                                                             |
+| [v0.4.0](https://github.com/Kelpy2004/redress/releases/tag/v0.4.0) | Escalation engine                                               | [#10](https://github.com/Kelpy2004/redress/pull/10)                                                                                                           |
+| [v0.5.0](https://github.com/Kelpy2004/redress/releases/tag/v0.5.0) | Client built around the escalation ladder                       | [#11](https://github.com/Kelpy2004/redress/pull/11)                                                                                                           |
+| [v0.6.0](https://github.com/Kelpy2004/redress/releases/tag/v0.6.0) | Motion, a ladder fix, the dashboard and the printable case file | [#12](https://github.com/Kelpy2004/redress/pull/12), [#13](https://github.com/Kelpy2004/redress/pull/13), [#14](https://github.com/Kelpy2004/redress/pull/14) |
+| [v1.0.0](https://github.com/Kelpy2004/redress/releases/tag/v1.0.0) | README, screenshots and the Code0 log                           | [#17](https://github.com/Kelpy2004/redress/pull/17)                                                                                                           |
+
 ## AI development experience
 
 Part of this project was built with Code0, which runs a coding agent inside VS Code with a code graph of the repo. That agent reads `AGENTS.md`, so it follows the same rules as everyone else working here. Another AI coding assistant helped with setup, implementation and tests. In both cases each result was checked by running the tests, reading the code it pointed to, or trying the app in a browser.
@@ -145,8 +178,8 @@ The four Code0 sessions, with prompts, what was kept and what was checked, are i
 
 1. **Understanding the application.** Traced how the home page's database status travels from React through the Vite proxy to Express and Mongoose. The trace showed the health check reads Mongoose's cached connection state and never pings the database. Checked against `server/src/db.js`; no code changed. [Screenshot](docs/screenshots/code0-1-understanding.jpg)
 2. **API design review.** Before the cases API existed, asked what should happen when one user requests another user's complaint. The answer: query by case id and user id together, answer 404 rather than 403, and take the user id only from the signed session. The API follows that, and a test with two real accounts checks it on reads, updates, deletes and contacts. [Screenshot](docs/screenshots/code0-2-ownership.jpg)
-3. **Debugging.** With the API down, the home page showed a raw JSON parse error and no landing page. Code0 found two causes, wrote a failing client test first, then fixed both. Checked in the browser before and after. [Prompt](docs/screenshots/code0-3-debugging-prompt.jpg), [result](docs/screenshots/code0-3-debugging-result.jpg)
-4. **Testing.** Table-driven tests for the escalation dates: response periods, last filing days, 31 January, 29 February, and which action wins when several apply. The expected dates were worked out by hand and matched. The session hit a usage limit partway, and switching the agent behind Code0 first failed on a sandbox error before it finished. [Prompt](docs/screenshots/code0-4-testing.jpg), [agent switch](docs/screenshots/code0-4-codex-switch.jpg)
+3. **Debugging.** With the API down, the home page showed a raw JSON parse error and no landing page. Code0 found two causes, wrote a failing client test first, then fixed both. Checked in the browser before and after. [Before the fix](docs/screenshots/code0-3-debugging-before.webp), [prompt](docs/screenshots/code0-3-debugging-prompt.jpg), [result](docs/screenshots/code0-3-debugging-result.jpg)
+4. **Testing.** Table-driven tests for the escalation dates: response periods, last filing days, 31 January, 29 February, and which action wins when several apply. The expected dates were worked out by hand and matched. The session hit a usage limit partway, and switching the agent behind Code0 first failed on a sandbox error before it finished. [Prompt](docs/screenshots/code0-4-testing.jpg), [Test Writer's draft](docs/screenshots/code0-4-test-writer.webp), [agent switch](docs/screenshots/code0-4-codex-switch.jpg)
 
 ## Known limitations
 
@@ -156,5 +189,5 @@ The four Code0 sessions, with prompts, what was kept and what was checked, are i
 - Some dates need a fact only you have: the payment system's response period for a bank complaint, and the cause-of-action date for the consumer commission. Until you add them, Redress says what is missing instead of guessing. AirSewa's timeline depends on the complaint category, so Redress links to AirSewa rather than computing it.
 - No reminders. You have to open Redress to see what is due.
 - No documents. Keep receipts and emails yourself; the case file records their reference numbers.
-- Not deployed yet.
+- The live demo is on a free plan that sleeps after about 15 minutes without visitors, so the first request after that is slow.
 - On the development machine, Windows Smart App Control blocks MongoDB's own binaries and knip's parser, so development used an Atlas test database and knip runs only in CI.
