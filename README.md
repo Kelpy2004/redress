@@ -9,7 +9,7 @@ Track a consumer complaint from the first ticket to the ombudsman.
 
 The demo runs on Render's free plan, which sleeps when idle: the first visit can take up to a minute. **Try a sample account** on the home page opens an account with six made-up cases, deleted after a day, so you can use every screen without registering.
 
-![A case file: the next step, the escalation ladder on a time grid, and the contact history with reference numbers](docs/screenshots/case-file.png)
+![A case file: the next step with its last day and an Add to my calendar button, the escalation ladder on a time grid, and the contact history with reference numbers](docs/screenshots/case-file.png)
 
 ## Problem
 
@@ -126,18 +126,22 @@ A promise from the company ("refund in 7 working days") does not change these pe
 
 ## Screenshots
 
-|                                                                                              |                                                                                                               |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| ![Landing page with a sample complaint ticket](docs/screenshots/landing.png)                 | ![The case desk: three cases need action, with totals at stake and recovered](docs/screenshots/dashboard.png) |
-| Landing page                                                                                 | Case desk                                                                                                     |
-| ![My cases: each case as a ticket with its ladder and next step](docs/screenshots/cases.png) | ![The form to open a case and log the first contact](docs/screenshots/new-case.png)                           |
-| My cases                                                                                     | Open a case                                                                                                   |
-| ![A sample case climbing its ladder one contact at a time](docs/screenshots/example.png)     | ![The printed case file on A4](docs/screenshots/print.png)                                                    |
-| Sample cases, no account needed                                                              | Print view                                                                                                    |
+|                                                                                                                |                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| ![Landing page with a sample complaint ticket and a Try a sample account button](docs/screenshots/landing.png) | ![The case desk: three cases need action, with totals at stake and recovered](docs/screenshots/dashboard.png) |
+| Landing page                                                                                                   | Case desk                                                                                                     |
+| ![My cases: each case as a ticket with its ladder and next step](docs/screenshots/cases.png)                   | ![The form to open a case and log the first contact](docs/screenshots/new-case.png)                           |
+| My cases                                                                                                       | Open a case                                                                                                   |
+| ![A sample case climbing its ladder one contact at a time](docs/screenshots/example.png)                       | ![The printed case file on A4](docs/screenshots/print.png)                                                    |
+| Sample cases, no account needed                                                                                | Print view                                                                                                    |
 
 **Draft my escalation.** The complaint to the next authority, written from the case file with every date, reference number and missed promise, ready to copy into the portal.
 
 ![The drafted complaint to the National Consumer Helpline, with Copy text and a link to the portal](docs/screenshots/draft.png)
+
+**The dates only you know.** When a case lacks the date the problem happened, or a bank's response period, the ladder asks for them instead of guessing.
+
+![Under the ladder, a form asks when the problem happened and how many days the bank has to reply](docs/screenshots/missing-dates.png)
 
 **On a phone.**
 
