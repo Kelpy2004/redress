@@ -15,7 +15,7 @@ function AccountEntry({ onSignIn, register }) {
       <div className="sheet-split shell">
         <section className="sheet-form" aria-labelledby="entry-title">
           <RiseText
-            key={register}
+            key={register ? 'register-title' : 'login-title'}
             id="entry-title"
             className="sheet-title"
             text={register ? 'Open your file.' : 'Sign in.'}
@@ -26,7 +26,7 @@ function AccountEntry({ onSignIn, register }) {
               : 'Return to your private case register.'}
           </p>
           <Form
-            key={register}
+            key={register ? 'register-form' : 'login-form'}
             button={register ? 'Create account' : 'Sign in'}
             submit={async (body) => {
               const res = await api('/auth/' + (register ? 'register' : 'login'), {
