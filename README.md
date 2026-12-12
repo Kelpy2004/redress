@@ -7,7 +7,7 @@ Track a consumer complaint from the first ticket to the ombudsman.
 
 **[Live demo](https://redress-ccta.onrender.com)** · [Project plan](docs/PLAN.md) · [Code0 activity log](docs/CODE0_LOG.md) · [Releases](https://github.com/Kelpy2004/redress/releases)
 
-The demo runs on Render's free plan, which sleeps when idle: the first visit can take up to a minute. **Example files** on the home page show sample cases without an account.
+The demo runs on Render's free plan, which sleeps when idle: the first visit can take up to a minute. **Try a sample account** on the home page opens an account with six made-up cases, deleted after a day, so you can use every screen without registering.
 
 ![A case file: the next step, the escalation ladder on a time grid, and the contact history with reference numbers](docs/screenshots/case-file.png)
 
@@ -23,9 +23,12 @@ Redress keeps a private file for each complaint and works out when the next leve
 - A case file for each one: company, sector, amount at stake, the outcome you want
 - A timeline of every contact, with ticket numbers and promised dates
 - The next escalation step for each case, with the rule behind it and a link to its source
-- A drafted complaint to the next authority, built from the case file, to copy into its portal
+- A prompt under the ladder for the dates only you know, such as when the problem happened
+- A drafted complaint to the next authority, built from the case file and signed with your name, to copy into its portal
+- The last filing day as a calendar file, with alerts a week and a day before
 - A case desk that lists what needs action today: an escalation that is open, a promise the company missed, a deadline within 14 days
 - A printable case file to attach to an ombudsman, Helpline or e-Jagriti complaint
+- A sample account with six cases, for trying the app without registering
 
 ## Tech stack
 
@@ -155,6 +158,7 @@ Run these against `npm run dev` with a fresh account before a release. They are 
 4. **See what needs action.** The case desk lists the case with the missed promise first. A case with a deadline within 14 days is listed too.
 5. **Print the case file.** Choose **Print** and save as an A4 PDF. Every reference number is there, and no contact is split across a page.
 6. **Close the case.** Choose **Change status**, pick **Resolved** and enter the amount recovered. The totals on the case desk change.
+7. **Try the sample account.** Signed out, choose **Try a sample account** on the home page. The case desk opens with six cases and a note saying when the account is deleted.
 
 ## How it was built
 
@@ -169,6 +173,8 @@ The work was planned in [docs/PLAN.md](docs/PLAN.md) and split into milestones, 
 | [v0.5.0](https://github.com/Kelpy2004/redress/releases/tag/v0.5.0) | Client built around the escalation ladder                       | [#11](https://github.com/Kelpy2004/redress/pull/11)                                                                                                           |
 | [v0.6.0](https://github.com/Kelpy2004/redress/releases/tag/v0.6.0) | Motion, a ladder fix, the dashboard and the printable case file | [#12](https://github.com/Kelpy2004/redress/pull/12), [#13](https://github.com/Kelpy2004/redress/pull/13), [#14](https://github.com/Kelpy2004/redress/pull/14) |
 | [v1.0.0](https://github.com/Kelpy2004/redress/releases/tag/v1.0.0) | README, screenshots and the Code0 log                           | [#17](https://github.com/Kelpy2004/redress/pull/17)                                                                                                           |
+| [v1.0.1](https://github.com/Kelpy2004/redress/releases/tag/v1.0.1) | Plain messages for a bad request body and missing fields        | [#19](https://github.com/Kelpy2004/redress/pull/19)                                                                                                           |
+| [v1.1.0](https://github.com/Kelpy2004/redress/releases/tag/v1.1.0) | Sample account, missing dates, calendar file and finishing work | [#20](https://github.com/Kelpy2004/redress/pull/20) to [#24](https://github.com/Kelpy2004/redress/pull/24)                                                    |
 
 ## AI development experience
 
@@ -186,8 +192,8 @@ The four Code0 sessions, with prompts, what was kept and what was checked, are i
 - India only, with amounts in rupees.
 - The rules are simplified summaries of regulations that can change. Check the current rule, your eligibility and the deadline with the linked source before you file.
 - Dates are calendar estimates in UTC from the contacts you enter. The banking rule covers new complaints under the RBI's July 2026 scheme.
-- Some dates need a fact only you have: the payment system's response period for a bank complaint, and the cause-of-action date for the consumer commission. Until you add them, Redress says what is missing instead of guessing. AirSewa's timeline depends on the complaint category, so Redress links to AirSewa rather than computing it.
-- No reminders. You have to open Redress to see what is due.
+- Some dates need a fact only you have: the payment system's response period for a bank complaint, and the cause-of-action date for the consumer commission. Until you add them, Redress asks for them under the ladder instead of guessing. AirSewa's timeline depends on the complaint category, so Redress links to AirSewa rather than computing it.
+- Redress sends no emails or notifications. The case page can put the last filing day in your own calendar instead.
 - No documents. Keep receipts and emails yourself; the case file records their reference numbers.
 - The live demo is on a free plan that sleeps after about 15 minutes without visitors, so the first request after that is slow.
 - On the development machine, Windows Smart App Control blocks MongoDB's own binaries and knip's parser, so development used an Atlas test database and knip runs only in CI.
