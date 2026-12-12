@@ -1,0 +1,65 @@
+@page {
+  size: A4;
+  margin: 16mm;
+}
+@media print {
+  :root {
+    --label: 38mm;
+    font-size: 10pt;
+  }
+  :root body {
+    background: white;
+  }
+  #root > header,
+  footer,
+  .noprint,
+  .editor,
+  form,
+  .draft,
+  [role='alert'] {
+    display: none !important;
+  }
+  main.shell.content {
+    width: 100%;
+    padding: 0;
+  }
+  .file {
+    gap: 6mm;
+  }
+  .file-head h1 {
+    font-size: 20pt;
+  }
+  .next,
+  .stand {
+    padding: 3mm 4mm;
+    background: white;
+    border-color: #999;
+    break-inside: avoid;
+  }
+  .next h2 {
+    font-size: 15pt;
+  }
+  .track {
+    min-height: 11mm;
+  }
+  .ladder *,
+  .timeline * {
+    animation: none !important;
+    scale: none !important;
+    opacity: 1 !important;
+  }
+  .window,
+  .stamp,
+  .today-line,
+  .pin,
+  .axis b {
+    print-color-adjust: exact;
+  }
+  .timeline > li {
+    grid-template-columns: 24mm 1fr;
+    break-inside: avoid;
+  }
+  .file a {
+    color: black;
+  }
+}
