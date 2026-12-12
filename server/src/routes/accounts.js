@@ -1,10 +1,17 @@
+import { randomUUID } from 'node:crypto'
 import { Router } from 'express'
 import { SignJWT } from 'jose'
 import { readInput } from '../lib/read-input.js'
 import { z } from 'zod'
 import { HttpError } from '../lib/http-error.js'
 import { hashPassword, matchesPassword } from '../lib/password.js'
+import { Case } from '../models/case.js'
 import { User } from '../models/user.js'
+import { sampleCases } from '../sample-cases.js'
+
+const sampleLifetimeMs = 24 * 60 * 60 * 1000
+// Sample accounts need no sign-up, so this cap keeps a script from filling the database.
+const samplesPerHour = 100
 
 const credentials = z.object({
   email: z.string().trim().max(254).toLowerCase().pipe(z.email()),
@@ -16,7 +23,8 @@ const registration = credentials.extend({
 })
 
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email }
+  const account = { id: user.id, name: user.name, email: user.email }
+  return user.sample ? { ...account, sample: true, expiresAt: user.expiresAt } : account
 }
 
 export function accountsRouter({ key, secureCookies, session }) {
@@ -59,6 +67,31 @@ export function accountsRouter({ key, secureCookies, session }) {
       throw new HttpError(401, 'Incorrect email or password.')
     }
     await startSession(res, user, 200)
+  })
+
+  router.post('/sample', async (_req, res) => {
+    const now = new Date()
+    const recent = await User.countDocuments({
+      sample: true,
+      createdAt: { $gt: new Date(now - 60 * 60 * 1000) },
+    })
+    if (recent >= samplesPerHour) {
+      throw new HttpError(
+        429,
+        'Too many sample accounts were opened in the last hour. Try again later.',
+      )
+    }
+    const expiresAt = new Date(now.getTime() + sampleLifetimeMs)
+    // Nobody is given the password, so the account can only be used through this session.
+    const user = await User.create({
+      name: 'Sample user',
+      email: `sample-${randomUUID()}@sample.redress.invalid`,
+      passwordHash: await hashPassword(randomUUID()),
+      sample: true,
+      expiresAt,
+    })
+    await Case.insertMany(sampleCases(now).map((c) => ({ ...c, userId: user._id, expiresAt })))
+    await startSession(res, user, 201)
   })
 
   router.post('/logout', (_req, res) => {
