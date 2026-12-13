@@ -3,8 +3,7 @@ import { animate, motion, useInView, useReducedMotion, useSpring } from 'motion/
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import { ease } from './motion-settings.js'
 
-// A heading whose words rise out of their own line, one after another. Screen readers get the
-// sentence once, not word by word.
+// screen readers get the sentence once, not word by word
 export function RiseText({ text, ...props }) {
   const reduced = useReducedMotion()
   return (
@@ -32,8 +31,6 @@ export function RiseText({ text, ...props }) {
 
 const ink = 'var(--ink)'
 
-// The sheet that lifts off each new page, like turning to the next file. Opening a ticket first
-// grows the ticket to fill the screen, and the sheet then lifts in that ticket's colour.
 export function Curtain({ page }) {
   const reduced = useReducedMotion()
   const opening = useRef(null)
@@ -98,14 +95,13 @@ export function Curtain({ page }) {
     </>
   )
 }
-// A number that counts up from zero the first time it comes into view.
 export function Count({ value, format = String }) {
   const ref = useRef(null)
   const seen = useInView(ref, { once: true })
   const reduced = useReducedMotion()
   useEffect(() => {
     if (!seen || reduced) return
-    // Stopping on unmount sends a last update after the ref is cleared; write to this node.
+    // stop() on unmount fires one more update after the ref is null, so keep the node
     const node = ref.current
     const counting = animate(0, value, {
       duration: 1.4,
@@ -126,7 +122,6 @@ export function Count({ value, format = String }) {
   )
 }
 
-// A round stamp with its deadline running around the rim and the days left in the middle.
 export function Seal({ days, rim, tone }) {
   const late = days < 0
   return (
@@ -150,8 +145,6 @@ export function Seal({ days, rim, tone }) {
   )
 }
 
-// A link set in huge type. A round arrow follows the pointer over it and the letters catch a
-// sweep of light, so the whole block reads as one button.
 export function BigLink({ href, above, lines, below }) {
   const x = useSpring(0, { stiffness: 300, damping: 30 })
   const y = useSpring(0, { stiffness: 300, damping: 30 })

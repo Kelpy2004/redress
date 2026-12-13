@@ -1,7 +1,6 @@
 import { HttpError } from './http-error.js'
 
-// Zod's own messages ("Too small: expected string to have >=8 characters") read like a type
-// error, and the client shows them under the field. Anything not covered keeps Zod's wording.
+// zod's default messages read like type errors, these show under the field
 function plainMessage(issue) {
   if (issue.input === undefined) return 'This field is required.'
   const text = issue.origin === 'string'

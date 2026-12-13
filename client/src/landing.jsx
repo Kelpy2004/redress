@@ -52,8 +52,7 @@ const figures = [
   },
 ]
 
-// A figure counts up from zero the first time it scrolls into view. Screen readers get the
-// final value only.
+// screen readers only get the final value
 function Figure({ to, decimals = 0, prefix = '', suffix = '' }) {
   const ref = useRef(null)
   const seen = useInView(ref, { once: true, amount: 0.8 })
@@ -61,8 +60,7 @@ function Figure({ to, decimals = 0, prefix = '', suffix = '' }) {
   const style = { decimals, prefix, suffix }
   useEffect(() => {
     if (!seen || reduced) return
-    // Stopping the animation on unmount sends one last update after React has cleared the ref,
-    // so write to the node captured here.
+    // stop() on unmount fires one more update after the ref is null, so keep the node
     const node = ref.current
     const counting = animate(0, to, {
       duration: 1.6,
@@ -91,7 +89,6 @@ function formatFigure(n, { decimals, prefix, suffix }) {
   return prefix + number.format(n) + suffix
 }
 
-// Opens a ready-made account with six cases, so a visitor sees the ladder without typing anything.
 function SampleAccount({ onSignIn }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')

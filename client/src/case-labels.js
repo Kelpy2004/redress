@@ -47,7 +47,7 @@ export const money = (value) =>
     currency: 'INR',
     maximumFractionDigits: 0,
   }).format(value || 0)
-// en-CA formats as YYYY-MM-DD, the value a date input expects.
+// en-CA gives YYYY-MM-DD, what a date input wants
 export const todayInIndia = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
 export const displayDate = (value) =>

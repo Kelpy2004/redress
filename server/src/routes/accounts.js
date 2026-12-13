@@ -10,7 +10,7 @@ import { User } from '../models/user.js'
 import { sampleCases } from '../sample-cases.js'
 
 const sampleLifetimeMs = 24 * 60 * 60 * 1000
-// Sample accounts need no sign-up, so this cap keeps a script from filling the database.
+// no sign up needed, so cap it or a script could fill the db
 const samplesPerHour = 100
 
 const credentials = z.object({
@@ -82,7 +82,7 @@ export function accountsRouter({ key, secureCookies, session }) {
       )
     }
     const expiresAt = new Date(now.getTime() + sampleLifetimeMs)
-    // Nobody is given the password, so the account can only be used through this session.
+    // nobody gets the password, only this session can use it
     const user = await User.create({
       name: 'Sample user',
       email: `sample-${randomUUID()}@sample.redress.invalid`,

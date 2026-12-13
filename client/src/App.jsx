@@ -7,8 +7,6 @@ import { Workspace } from './workspace.jsx'
 import { BigLink, Curtain, RiseText } from './app-motion.jsx'
 import { useSmoothScroll } from './motion-settings.js'
 
-// Signing in happens on the dark sheet: the form on one side, the way to the other form on the
-// other side in type you can't miss.
 function AccountEntry({ onSignIn, register }) {
   return (
     <main className="sheet">
@@ -90,7 +88,6 @@ const menuLinks = [
   ['#/cases', 'My cases'],
 ]
 
-// The whole workspace on one dark sheet, in type big enough to read across a room.
 function Menu({ onSignOut }) {
   const sheet = useRef(null)
   const [open, setOpen] = useState(false)
@@ -206,7 +203,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Curtain page={route.split('?')[0]} />
-      {/* The router owns the URL hash, so an #id target would change the page: focus it instead. */}
+      {/* hash router owns the url, so focus main instead of linking to #main */}
       <a className="skip-link" href={'#' + route} onClick={skipToContent}>
         Skip to content
       </a>

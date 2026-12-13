@@ -13,7 +13,7 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     throw new Error(unreachable)
   }
   if (response.status === 204) return null
-  // The API always answers in JSON; anything else came from a proxy with no API behind it.
+  // api always sends json, anything else is the proxy with no api behind it
   const result = await response.json().catch(() => {
     throw new Error(unreachable)
   })

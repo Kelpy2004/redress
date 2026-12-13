@@ -32,8 +32,7 @@ const later = {
   deadlineFor: 'Consumer commission',
 }
 
-// Dates worked out by hand with the same rules the server uses, so each frame is what Redress
-// would show on that day.
+// dates worked out by hand with the server rules
 export const examples = {
   Banking: {
     title: 'Card charged twice for one order',

@@ -34,7 +34,7 @@
 body {
   margin: 0;
   overflow-x: clip;
-  /* Paper grain: fine noise, so the page reads as a sheet rather than a flat fill. */
+  /* paper grain */
   background: var(--paper)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .2 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -45,7 +45,7 @@ body {
 }
 main {
   flex: 1;
-  /* The time grid: every page sits on the same 64px squares the ladder's axis is measured on. */
+  /* 64px grid, same squares the ladder's axis uses */
   background-image:
     linear-gradient(to right, var(--grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
@@ -114,7 +114,7 @@ main:focus {
   margin-inline: auto;
 }
 
-/* Controls */
+/* controls */
 button,
 .button {
   font: inherit;
@@ -178,7 +178,7 @@ button[aria-pressed='true'] {
   font-weight: 700;
 }
 
-/* Header and footer */
+/* header and footer */
 #root > header {
   background: var(--sheet);
   border-bottom: 1px solid var(--rule);
@@ -249,7 +249,7 @@ footer strong {
   color: var(--ink);
 }
 
-/* Workspace header: two quiet links and a menu pill */
+/* workspace header */
 .menu-button {
   padding: 0.35rem 1rem 0.25rem;
   border: 1.5px solid var(--ink);
@@ -331,7 +331,7 @@ footer strong {
   color: var(--sand);
 }
 
-/* Page change: an ink sheet lifts off the new page */
+/* page change curtain */
 .ticket-opening {
   position: fixed;
   z-index: 41;
@@ -345,7 +345,7 @@ footer strong {
   pointer-events: none;
 }
 
-/* Display headings whose words rise out of their own line */
+/* rising headings */
 .content .display,
 .display {
   font-size: clamp(2.6rem, 7.5vw, 6rem);
@@ -365,7 +365,7 @@ footer strong {
   display: inline-block;
 }
 
-/* An unreachable API or a failed load */
+/* api down or load failed */
 .outage {
   display: flex;
   flex-wrap: wrap;
@@ -387,7 +387,7 @@ footer strong {
   border-color: var(--due-ink);
   color: var(--due-ink);
 }
-/* Marks a sample account, in the violet the app uses for things that are on record */
+/* sample account note */
 .sample-note {
   display: flex;
   flex-wrap: wrap;
@@ -413,7 +413,7 @@ output {
   color: var(--ink-2);
 }
 
-/* The ladder: one row per rung on a shared time axis, the company at the bottom */
+/* ladder, company rung at the bottom */
 .ladder {
   margin: 0;
   overflow-x: clip;
@@ -518,7 +518,7 @@ output {
 .window.fade {
   mask-image: linear-gradient(90deg, #000 55%, transparent);
 }
-/* A window that runs past the axis gets a torn edge: it continues off the chart. */
+/* window past the axis gets a torn edge */
 .window.clipped {
   clip-path: polygon(
     0 0,
@@ -530,8 +530,7 @@ output {
     0 100%
   );
 }
-/* Today's line, the promise pin and the Today label span the whole track and move with translate,
-   so a change of date glides instead of jumping. */
+/* moved with translate so a date change glides */
 .today-line,
 .pin {
   position: absolute;
@@ -602,7 +601,7 @@ output {
   font-size: 0.72rem;
 }
 
-/* The ladder at list-row size */
+/* small ladder for list rows */
 .mini {
   display: inline-flex;
   align-items: center;
@@ -658,7 +657,7 @@ output {
   font-weight: 600;
 }
 
-/* Status */
+/* status */
 .status {
   display: inline-block;
   font-style: normal;
@@ -681,7 +680,7 @@ output {
   color: var(--ink-2);
 }
 
-/* Workspace pages */
+/* workspace pages */
 .content {
   padding-block: 2rem 0;
 }
@@ -733,7 +732,7 @@ output {
 .rows b {
   font-size: 1.1rem;
 }
-/* Hovering a row lays a sheet of paper under it from the left, like pulling a file. */
+/* row hover */
 .rows a::before {
   content: '';
   position: absolute;
@@ -797,7 +796,7 @@ output {
   color: var(--ink-2);
 }
 
-/* Case desk */
+/* case desk */
 .desk-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -908,7 +907,7 @@ output {
   gap: 0.3rem;
 }
 
-/* The seal: a deadline stamp with its days left in the middle */
+/* deadline seal */
 .seal {
   position: relative;
   overflow: hidden;
@@ -963,7 +962,7 @@ output {
   fill: var(--due);
   stroke: var(--due-ink);
 }
-/* Case page */
+/* case page */
 .file {
   display: grid;
   gap: 2rem;
@@ -1094,7 +1093,7 @@ output {
   border: 1px solid var(--rule);
   border-radius: 10px;
 }
-/* The facts the ladder is waiting on, set below it like a form stapled to the file */
+/* missing dates form */
 .missing-dates {
   display: grid;
   gap: 0.9rem;
@@ -1175,7 +1174,7 @@ output {
   margin-bottom: 1rem;
 }
 
-/* Forms */
+/* forms */
 form {
   display: grid;
   gap: 1rem;
@@ -1263,7 +1262,7 @@ textarea:hover {
   margin: 0.75rem 0 1.5rem;
 }
 
-/* Sign in and register */
+/* sign in and register */
 .account-page {
   padding-block: 2.5rem 1rem;
   display: grid;
@@ -1288,7 +1287,7 @@ textarea:hover {
   grid-template-columns: 1fr;
 }
 
-/* The dark sheet: menu, sign in and create account */
+/* dark sheet: menu, sign in, create account */
 #root > header.on-sheet {
   background: var(--char);
   border-color: rgb(201 178 127 / 0.3);
@@ -1390,7 +1389,7 @@ textarea:hover {
   line-height: 0.95;
   text-transform: uppercase;
 }
-/* A sweep of light across the letters on hover. */
+/* light sweep on hover */
 .big-words span {
   background: linear-gradient(100deg, var(--sand) 40%, #fff3d6 50%, var(--sand) 60%) 100% 0 / 250%
     100%;
@@ -1417,7 +1416,7 @@ textarea:hover {
   pointer-events: none;
 }
 
-/* Workspace bands: the desk and the case page sit on a wash of their ticket's colour */
+/* bands behind the desk and case page, in the ticket's colour */
 .desk-band,
 .file-band {
   position: relative;
@@ -1485,7 +1484,7 @@ textarea:hover {
   width: 100%;
 }
 
-/* Landing */
+/* landing */
 .hero-band {
   position: relative;
   isolation: isolate;
@@ -1497,7 +1496,7 @@ textarea:hover {
   z-index: -1;
   pointer-events: none;
 }
-/* The same grid in stamp violet, shown only inside a spotlight that follows the pointer. */
+/* violet grid, only inside the pointer spotlight */
 .grid-lit {
   position: absolute;
   inset: 0;
@@ -1526,7 +1525,7 @@ textarea:hover {
   max-width: 17ch;
 }
 
-/* The ticket deck: complaint tickets dealt onto the desk, thrown off by hand or by scrolling */
+/* ticket deck */
 .deck {
   display: grid;
   grid-template-rows: 1fr auto;
@@ -1576,7 +1575,7 @@ textarea:hover {
 .deck-top > * {
   grid-area: 1 / 1;
 }
-/* Half-moon notches either side of the tear line, cut with a mask so they show the page behind. */
+/* notches on the tear line, masked so the page shows through */
 .ticket {
   --stub: 9.5rem;
   display: grid;
@@ -2028,11 +2027,7 @@ textarea:hover {
   }
 }
 
-/* Motion. One set-piece, the ladder drawing itself the first time it is seen: windows grow rung by
-   rung from the bottom, as a case climbs, today's line rises through them, then a missed promise
-   drops in. Everything else answers the user: a chosen day glides into place, a new contact's
-   reference lands like a rubber stamp, a recalculated next step settles in. Under reduced motion
-   none of this runs and every element sits in its final place. */
+/* motion, all off under reduced motion */
 @media (prefers-reduced-motion: no-preference) {
   .seal svg {
     animation: spin 28s linear infinite;
