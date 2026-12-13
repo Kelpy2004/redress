@@ -179,6 +179,7 @@ The work was planned in [docs/PLAN.md](docs/PLAN.md) and split into milestones, 
 | [v1.0.0](https://github.com/Kelpy2004/redress/releases/tag/v1.0.0) | README, screenshots and the Code0 log                           | [#17](https://github.com/Kelpy2004/redress/pull/17)                                                                                                           |
 | [v1.0.1](https://github.com/Kelpy2004/redress/releases/tag/v1.0.1) | Plain messages for a bad request body and missing fields        | [#19](https://github.com/Kelpy2004/redress/pull/19)                                                                                                           |
 | [v1.1.0](https://github.com/Kelpy2004/redress/releases/tag/v1.1.0) | Sample account, missing dates, calendar file and finishing work | [#20](https://github.com/Kelpy2004/redress/pull/20) to [#24](https://github.com/Kelpy2004/redress/pull/24)                                                    |
+| [v1.1.1](https://github.com/Kelpy2004/redress/releases/tag/v1.1.1) | Phone seal fix, shorter code comments, a steadier test          | [#26](https://github.com/Kelpy2004/redress/pull/26) to [#28](https://github.com/Kelpy2004/redress/pull/28)                                                    |
 
 ## AI development experience
 
