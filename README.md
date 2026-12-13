@@ -1,34 +1,34 @@
 # Redress
 
-Track a consumer complaint from the first ticket to the ombudsman.
+Track a consumer complaint from the first ticket all the way to the ombudsman.
 
 [![CI](https://github.com/Kelpy2004/redress/actions/workflows/ci.yml/badge.svg)](https://github.com/Kelpy2004/redress/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Kelpy2004/redress)](https://github.com/Kelpy2004/redress/releases)
 
-**[Live demo](https://redress-ccta.onrender.com)** · [Project plan](docs/PLAN.md) · [Code0 activity log](docs/CODE0_LOG.md) · [Releases](https://github.com/Kelpy2004/redress/releases)
+[Live demo](https://redress-ccta.onrender.com) | [Project plan](docs/PLAN.md) | [Code0 activity log](docs/CODE0_LOG.md) | [Releases](https://github.com/Kelpy2004/redress/releases)
 
-The demo runs on Render's free plan, which sleeps when idle: the first visit can take up to a minute. **Try a sample account** on the home page opens an account with six made-up cases, deleted after a day, so you can use every screen without registering.
+The demo is on Render's free plan, so it sleeps when nobody is using it and the first visit can take up to a minute. If you don't want to register, click **Try a sample account** on the home page. It opens an account with six made-up cases, and the account is deleted after a day.
 
 ![A case file: the next step with its last day and an Add to my calendar button, the escalation ladder on a time grid, and the contact history with reference numbers](docs/screenshots/case-file.png)
 
-## Problem
+## The problem
 
-In India, a complaint that a company won't resolve can go to a regulator: the RBI Ombudsman for banks and payment apps, the Insurance Ombudsman, the National Consumer Helpline, and then a consumer commission. Most of these levels open only after the company has had a set time to reply, and most close after a deadline. Few people know the rules, and ticket numbers and dates get lost along the way.
+In India, if a company won't sort out your complaint, you can take it to a regulator. For banks and payment apps that's the RBI Ombudsman. There's also the Insurance Ombudsman and the National Consumer Helpline, and after those a consumer commission. Most of these only open once the company has had a set time to reply, and most have a last date after which you can't file. Very few people know these rules, and ticket numbers and dates get lost along the way.
 
-Redress keeps a private file for each complaint and works out when the next level opens and the last day to use it. It does not file anything for you, and it is not legal advice.
+Redress keeps a private file for each complaint and works out when the next level opens and the last day to use it. It doesn't file anything for you, and it isn't legal advice.
 
 ## Features
 
-- A private list of your complaints, filtered by status and sector
-- A case file for each one: company, sector, amount at stake, the outcome you want
-- A timeline of every contact, with ticket numbers and promised dates
+- A private list of your complaints that you can filter by status and sector
+- A case file for each complaint with the company, sector, amount at stake and the outcome you want
+- A timeline of every contact with the company, with ticket numbers and promised dates
 - The next escalation step for each case, with the rule behind it and a link to its source
-- A prompt under the ladder for the dates only you know, such as when the problem happened
-- A drafted complaint to the next authority, built from the case file and signed with your name, to copy into its portal
-- The last filing day as a calendar file, with alerts a week and a day before
-- A case desk that lists what needs action today: an escalation that is open, a promise the company missed, a deadline within 14 days
+- A prompt under the ladder for dates only you know, like when the problem happened
+- A drafted complaint to the next authority, made from the case file and signed with your name, ready to paste into their portal
+- The last filing day as a calendar file, with alerts a week before and a day before
+- A case desk that shows what needs action today - an open escalation, a promise the company missed, or a deadline in the next 14 days
 - A printable case file to attach to an ombudsman, Helpline or e-Jagriti complaint
-- A sample account with six cases, for trying the app without registering
+- A sample account with six cases, so you can try everything without registering
 
 ## Tech stack
 
@@ -43,22 +43,24 @@ Redress keeps a private file for each complaint and works out when the next leve
 ## Architecture
 
 ```
-React app ──fetch /api/*──> Express API ──Mongoose──> MongoDB
-             (dev: Vite proxy to :5000,     routes: Zod validation, session check
-              production: same origin)      escalation/rules.js: pure date functions
+React app --fetch /api/*--> Express API --Mongoose--> MongoDB
+            (dev: Vite proxy to :5000,   routes: Zod validation, session check
+             production: same origin)    escalation/rules.js: pure date functions
 ```
 
-The React client calls the API on the same origin. During development Vite proxies `/api` to Express on port 5000; in production Express serves the built client itself, so there is one process and no CORS.
+The React client calls the API on the same origin. In development, Vite proxies `/api` to Express on port 5000. In production, Express serves the built client itself, so it's one process and there's no CORS to deal with.
 
-A signed JWT in an HTTP-only, SameSite=Lax cookie identifies the account. Every case query filters on the case id and the signed-in user's id together, so another user's case answers 404.
+A signed JWT in an HTTP-only, SameSite=Lax cookie tells the API who's signed in. Every case query filters on both the case id and the signed-in user's id, so asking for someone else's case gets a 404.
 
-Each case is one MongoDB document with its contacts embedded, because a case has tens of contacts and the case page always needs all of them. Adding a contact is a single atomic update. The escalation module in `server/src/escalation/rules.js` takes a case and a reference date and returns the ladder and the next step; it does no I/O and has its own unit tests. The case desk figures come from one aggregation over the user's cases.
+Each case is one MongoDB document with its contacts stored inside it. I went with this because a case only has tens of contacts and the case page always needs all of them. Adding a contact is one atomic update.
+
+The deadline logic lives in `server/src/escalation/rules.js`. It takes a case and a date and gives back the ladder and the next step. It doesn't touch the database, so it has its own unit tests. The numbers on the case desk come from one aggregation over the user's cases.
 
 The full data model and API are in [docs/PLAN.md](docs/PLAN.md#6-architecture).
 
 ## Setup
 
-You need Node.js 22.12 or newer (development and CI use Node.js 26) and a MongoDB database: a free Atlas cluster or a local `mongod`.
+You need Node.js 22.12 or newer (I used Node.js 26 for development and CI) and a MongoDB database. A free Atlas cluster works, or a local `mongod`.
 
 ```bash
 git clone https://github.com/Kelpy2004/redress.git
@@ -67,14 +69,14 @@ npm install
 cp server/.env.example server/.env
 ```
 
-On Windows PowerShell the last line is `Copy-Item server\.env.example server\.env`. Then fill in `server/.env`:
+On Windows PowerShell, the last line is `Copy-Item server\.env.example server\.env`. Then fill in `server/.env`:
 
 | Variable           | What it is                                                           |
 | ------------------ | -------------------------------------------------------------------- |
 | `PORT`             | API port, 5000 by default                                            |
 | `MONGODB_URI`      | the database the app uses                                            |
-| `MONGODB_URI_TEST` | a separate database named `redress_test`, used only by the API tests |
-| `JWT_SECRET`       | a random secret; the example file has the command that generates one |
+| `MONGODB_URI_TEST` | a separate database named `redress_test`, only used by the API tests |
+| `JWT_SECRET`       | a random secret. The example file has a command that makes one       |
 
 ## Run
 
@@ -82,20 +84,20 @@ On Windows PowerShell the last line is `Copy-Item server\.env.example server\.en
 npm run dev
 ```
 
-The API runs on http://localhost:5000 and the app on http://localhost:5173.
+This starts the API on http://localhost:5000 and the app on http://localhost:5173.
 
-To run it the way it would run in production, as one process on port 5000:
+To run it the way it runs in production, as one process on port 5000:
 
 ```bash
 npm run build
 NODE_ENV=production npm start
 ```
 
-On Windows PowerShell: `$env:NODE_ENV = 'production'; npm start`. Session cookies are marked Secure in production, so sign-in needs HTTPS there.
+On Windows PowerShell that's `$env:NODE_ENV = 'production'; npm start`. In production the session cookie is marked Secure, so sign-in only works over HTTPS.
 
 ## Commands
 
-Run from the repository root.
+Run these from the repository root.
 
 | Command          | What it does                                                  |
 | ---------------- | ------------------------------------------------------------- |
@@ -108,23 +110,23 @@ Run from the repository root.
 | `npm run build`  | builds the client into `client/dist`                          |
 | `npm start`      | starts the API, which also serves `client/dist` in production |
 
-On Windows with Smart App Control on, the system blocks knip's native parser and MongoDB's own binaries. That is why knip runs in CI and development used an Atlas database.
+On Windows with Smart App Control turned on, Windows blocks knip's native parser and MongoDB's own binaries. That's why knip runs in CI and I used an Atlas database for development.
 
 ## Escalation rules
 
-Each rule in `server/src/escalation/rules.js` links to its source and to the portal where the complaint is filed. The rules are short summaries of the regulations, checked against the sources below on 12 December 2026.
+Each rule in `server/src/escalation/rules.js` links to its source and to the portal where you file the complaint. The rules are short summaries of the regulations. I checked them against the sources below on 12 December 2026.
 
-| Sector               | Ladder                                         | When the next level opens                                                                                    | Filing window                                                                       | Source                                                                                                                                       |
-| -------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Banking and payments | Company → RBI Ombudsman                        | An unsatisfactory reply, or no reply within the longer of 30 days and the payment system's own period        | 90 days from the later of the end of the response period and the last communication | [RBI 2026 FAQ, questions 16–17](https://rbi.org.in/Scripts/FAQDisplay.aspx?Id=153)                                                           |
-| Insurance            | Insurer → Insurance Ombudsman                  | An unsatisfactory decision, or one calendar month without a response to the written complaint                | One year from the decision or the end of the response period                        | [CIO FAQ, rule 14](https://www.cioins.co.in/Faqs)                                                                                            |
-| Online shopping      | Grievance officer → National Consumer Helpline | 48 hours to acknowledge and one calendar month to resolve. The Helpline can also be used earlier             | The consumer commission's limit applies                                             | [E-Commerce Amendment Rules 2026](https://consumeraffairs.gov.in/public/upload/files/E%20Commerce%20Amendment%20Rules%202026_1789128659.pdf) |
-| Air travel           | Airline → AirSewa                              | Dissatisfaction with the nodal officer's response, or the end of the category's timeline, which AirSewa sets | The consumer commission's limit applies                                             | [Ministry of Civil Aviation](https://civilaviation.gov.in/index.php/grivance)                                                                |
-| Everything else      | Company → National Consumer Helpline           | After 30 days. This is Redress's own reminder, not a legal period                                            | The consumer commission's limit applies                                             | [National Consumer Helpline](https://consumerhelpline.gov.in/)                                                                               |
+| Sector               | Ladder                                             | When the next level opens                                                                              | Filing window                                                                       | Source                                                                                                                                       |
+| -------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Banking and payments | Company, then RBI Ombudsman                        | An unsatisfactory reply, or no reply within the longer of 30 days and the payment system's own period  | 90 days from the later of the end of the response period and the last communication | [RBI 2026 FAQ, questions 16 and 17](https://rbi.org.in/Scripts/FAQDisplay.aspx?Id=153)                                                       |
+| Insurance            | Insurer, then Insurance Ombudsman                  | An unsatisfactory decision, or one calendar month without a response to the written complaint          | One year from the decision or the end of the response period                        | [CIO FAQ, rule 14](https://www.cioins.co.in/Faqs)                                                                                            |
+| Online shopping      | Grievance officer, then National Consumer Helpline | 48 hours to acknowledge and one calendar month to resolve. You can also go to the Helpline earlier     | The consumer commission's limit applies                                             | [E-Commerce Amendment Rules 2026](https://consumeraffairs.gov.in/public/upload/files/E%20Commerce%20Amendment%20Rules%202026_1789128659.pdf) |
+| Air travel           | Airline, then AirSewa                              | Not happy with the nodal officer's response, or the end of the category's timeline, which AirSewa sets | The consumer commission's limit applies                                             | [Ministry of Civil Aviation](https://civilaviation.gov.in/index.php/grivance)                                                                |
+| Everything else      | Company, then National Consumer Helpline           | After 30 days. This is a reminder Redress sets, not a legal period                                     | The consumer commission's limit applies                                             | [National Consumer Helpline](https://consumerhelpline.gov.in/)                                                                               |
 
-Every ladder ends at the consumer commission, filed on [e-Jagriti](https://e-jagriti.gov.in/). The ordinary limit is two years from the cause of action, and a later filing can be admitted for sufficient cause. The case form takes a separate cause-of-action date, because the first ticket can come later than the problem. [Consumer Protection Act guidance](https://consumerhelpline.gov.in/public/knowledgebasedetails/Consumer%20Protection%20Act%202019)
+Every ladder ends at the consumer commission, which you file on [e-Jagriti](https://e-jagriti.gov.in/). The normal limit is two years from the cause of action, and a late filing can still be admitted if there's sufficient cause. The case form has a separate cause-of-action date because the first ticket is often later than the actual problem. [Consumer Protection Act guidance](https://consumerhelpline.gov.in/public/knowledgebasedetails/Consumer%20Protection%20Act%202019)
 
-A promise from the company ("refund in 7 working days") does not change these periods. If the promised date passes, the case desk lists the case and the case file says the promise was missed.
+A promise from the company, like "refund in 7 working days", doesn't change any of these periods. If the promised date passes, the case shows up on the case desk and the case file says the promise was missed.
 
 ## Screenshots
 
@@ -137,15 +139,15 @@ A promise from the company ("refund in 7 working days") does not change these pe
 | ![A sample case climbing its ladder one contact at a time](docs/screenshots/example.png)                       | ![The printed case file on A4](docs/screenshots/print.png)                                                    |
 | Sample cases, no account needed                                                                                | Print view                                                                                                    |
 
-**Draft my escalation.** The complaint to the next authority, written from the case file with every date, reference number and missed promise, ready to copy into the portal.
+**Draft my escalation** writes the complaint to the next authority from the case file, with every date, reference number and missed promise in it. You copy it into the portal.
 
 ![The drafted complaint to the National Consumer Helpline, with Copy text and a link to the portal](docs/screenshots/draft.png)
 
-**The dates only you know.** When a case lacks the date the problem happened, or a bank's response period, the ladder asks for them instead of guessing.
+If a case is missing the date the problem happened or the bank's response period, the ladder can't work out its dates, so it asks you for them.
 
 ![Under the ladder, a form asks when the problem happened and how many days the bank has to reply](docs/screenshots/missing-dates.png)
 
-**On a phone.**
+On a phone:
 
 <p>
   <img src="docs/screenshots/mobile-dashboard.png" width="260" alt="The case desk on a phone: a ticket for the case that needs action first">
@@ -156,19 +158,19 @@ The companies in the screenshots are made up.
 
 ## Manual check
 
-Run these against `npm run dev` with a fresh account before a release. They are the six workflows in the [plan](docs/PLAN.md#3-users-and-workflows).
+Run these against `npm run dev` with a fresh account before a release. The first six are the workflows from the [plan](docs/PLAN.md#3-users-and-workflows).
 
-1. **Open a case.** Register, choose **Open a case**, and enter a company, sector, amount, the outcome you want and the first ticket number. The case appears under **My cases** with its ladder.
-2. **Log a contact.** On the case, choose **Log a contact** and add a **Promise made** with a promised date in the past. It appears in the evidence list marked as not kept, and the next step is recalculated.
-3. **See the next step.** The case file names the next level, when it opens, the last day to file and the days left, with links to the rule and the portal.
-4. **See what needs action.** The case desk lists the case with the missed promise first. A case with a deadline within 14 days is listed too.
-5. **Print the case file.** Choose **Print** and save as an A4 PDF. Every reference number is there, and no contact is split across a page.
-6. **Close the case.** Choose **Change status**, pick **Resolved** and enter the amount recovered. The totals on the case desk change.
-7. **Try the sample account.** Signed out, choose **Try a sample account** on the home page. The case desk opens with six cases and a note saying when the account is deleted.
+1. Register, click **Open a case**, and fill in a company, sector, amount, the outcome you want and the first ticket number. The case shows up under **My cases** with its ladder.
+2. On the case, click **Log a contact** and add a **Promise made** with a promised date in the past. It shows up in the evidence list marked as not kept, and the next step is worked out again.
+3. The case file names the next level, when it opens, the last day to file and the days left, with links to the rule and the portal.
+4. The case desk lists the case with the missed promise first. A case with a deadline in the next 14 days is listed too.
+5. Click **Print** and save it as an A4 PDF. Every reference number is there, and no contact is split across two pages.
+6. Click **Change status**, pick **Resolved** and enter the amount you got back. The totals on the case desk change.
+7. Sign out and click **Try a sample account** on the home page. The case desk opens with six cases and a note saying when the account will be deleted.
 
 ## How it was built
 
-The work was planned in [docs/PLAN.md](docs/PLAN.md) and split into milestones, each with a GitHub issue. Every milestone went through a pull request with CI before it was merged and tagged.
+I planned the work in [docs/PLAN.md](docs/PLAN.md) and split it into milestones, each with its own GitHub issue. Every milestone went through a pull request with CI before I merged and tagged it.
 
 | Release                                                            | Milestone                                                       | Pull requests                                                                                                                                                 |
 | ------------------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -185,21 +187,33 @@ The work was planned in [docs/PLAN.md](docs/PLAN.md) and split into milestones, 
 
 ## AI development experience
 
-Part of this project was built with Code0, which runs a coding agent inside VS Code with a code graph of the repo. That agent reads `AGENTS.md`, so it follows the same rules as everyone else working here. Another AI coding assistant helped with setup, implementation and tests. In both cases each result was checked by running the tests, reading the code it pointed to, or trying the app in a browser.
+I built part of this project with Code0, which runs a coding agent inside VS Code and gives it a code graph of the repo. That agent reads `AGENTS.md`, so it follows the same rules as everyone else working here. I also used another AI coding assistant for setup, implementation and tests. Either way, I checked each result by running the tests, reading the code it pointed to, or trying the app in a browser.
 
-The four Code0 sessions, with prompts, what was kept and what was checked, are in the [Code0 activity log](docs/CODE0_LOG.md):
+The four Code0 sessions are in the [Code0 activity log](docs/CODE0_LOG.md), with the prompts, what I kept and what I checked.
 
-1. **Understanding the application.** Traced how the home page's database status travels from React through the Vite proxy to Express and Mongoose. The trace showed the health check reads Mongoose's cached connection state and never pings the database. Checked against `server/src/db.js`; no code changed. [Screenshot](docs/screenshots/code0-1-understanding.jpg)
-2. **API design review.** Before the cases API existed, asked what should happen when one user requests another user's complaint. The answer: query by case id and user id together, answer 404 rather than 403, and take the user id only from the signed session. The API follows that, and a test with two real accounts checks it on reads, updates, deletes and contacts. [Screenshot](docs/screenshots/code0-2-ownership.jpg)
-3. **Debugging.** With the API down, the home page showed a raw JSON parse error and no landing page. Code0 found two causes, wrote a failing client test first, then fixed both. Checked in the browser before and after. [Before the fix](docs/screenshots/code0-3-debugging-before.webp), [prompt](docs/screenshots/code0-3-debugging-prompt.jpg), [result](docs/screenshots/code0-3-debugging-result.jpg)
-4. **Testing.** Table-driven tests for the escalation dates: response periods, last filing days, 31 January, 29 February, and which action wins when several apply. The expected dates were worked out by hand and matched. The session hit a usage limit partway, so the agent behind Code0 was switched; the new one failed to start once on a sandbox timeout, then ran the suite and all 30 escalation tests passed. [Prompt](docs/screenshots/code0-4-testing.jpg), [Test Writer's draft](docs/screenshots/code0-4-test-writer.webp), [agent switch](docs/screenshots/code0-4-codex-switch.jpg)
+### 1. Understanding the application
+
+I had it trace how the home page's database status gets from React through the Vite proxy to Express and Mongoose. The trace showed that the health check reads Mongoose's cached connection state and never actually pings the database. I checked this against `server/src/db.js`, and no code changed. [Screenshot](docs/screenshots/code0-1-understanding.jpg)
+
+### 2. API design review
+
+Before the cases API existed, I asked what should happen when one user requests another user's complaint. The answer was to query by case id and user id together, return 404 and not 403, and only take the user id from the signed session. The API works that way, and a test with two real accounts checks it on reads, updates, deletes and contacts. [Screenshot](docs/screenshots/code0-2-ownership.jpg)
+
+### 3. Debugging
+
+With the API down, the home page showed a raw JSON parse error and no landing page. Code0 found two causes, wrote a failing client test first, and then fixed both. I checked it in the browser before and after. [Before the fix](docs/screenshots/code0-3-debugging-before.webp), [prompt](docs/screenshots/code0-3-debugging-prompt.jpg), [result](docs/screenshots/code0-3-debugging-result.jpg)
+
+### 4. Testing
+
+Table-driven tests for the escalation dates: response periods, last filing days, 31 January, 29 February, and which action wins when several apply. I worked out the expected dates by hand and they matched. The session hit a usage limit partway, so I switched the agent behind Code0. The new one failed to start once on a sandbox timeout, then ran the suite, and all 30 escalation tests passed. [Prompt](docs/screenshots/code0-4-testing.jpg), [Test Writer's draft](docs/screenshots/code0-4-test-writer.webp), [agent switch](docs/screenshots/code0-4-codex-switch.jpg)
 
 ## Known limitations
 
-- India only, with amounts in rupees.
-- The rules are simplified summaries of regulations that can change. Check the current rule, your eligibility and the deadline with the linked source before you file.
-- Dates are calendar estimates in UTC from the contacts you enter. The banking rule covers new complaints under the RBI's July 2026 scheme.
-- Some dates need a fact only you have: the payment system's response period for a bank complaint, and the cause-of-action date for the consumer commission. Until you add them, Redress asks for them under the ladder instead of guessing. AirSewa's timeline depends on the complaint category, so Redress links to AirSewa rather than computing it.
-- Redress sends no emails or notifications. The case page can put the last filing day in your own calendar instead.
-- No documents. Keep receipts and emails yourself; the case file records their reference numbers.
-- The live demo is on a free plan that sleeps after about 15 minutes without visitors, so the first request after that is slow.
+- India only, and amounts are in rupees.
+- The rules are simplified summaries of regulations, and regulations change. Check the current rule, your eligibility and the deadline at the linked source before you file.
+- Dates are calendar estimates in UTC, worked out from the contacts you enter. The banking rule covers new complaints under the RBI's July 2026 scheme.
+- Some dates need a fact only you have: the payment system's response period for a bank complaint, and the cause-of-action date for the consumer commission. Until you add them, Redress can't give those dates, so it asks for them under the ladder.
+- AirSewa's timeline depends on the complaint category, so Redress links to AirSewa and doesn't calculate it.
+- Redress doesn't send emails or notifications. You can add the last filing day to your own calendar from the case page.
+- It doesn't store documents. Keep your receipts and emails yourself. The case file records their reference numbers.
+- The live demo is on a free plan that sleeps after about 15 minutes with no visitors, so the first request after that is slow.
