@@ -14,14 +14,14 @@ Redress tracks a consumer complaint from the first ticket to the ombudsman. Scop
 
 ## Commands (repo root)
 
-| Command          | What it does                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------ |
-| `npm run dev`    | API on :5000 and client on :5173 (Vite proxies `/api`)                                     |
-| `npm test`       | Vitest in both workspaces                                                                  |
-| `npm run lint`   | oxlint over the whole repo                                                                 |
-| `npm run format` | Prettier over the whole repo                                                               |
-| `npm run check`  | format check, lint, tests, build. Must pass before anything is called done                 |
-| `npm run knip`   | unused files, exports and dependencies. Runs in CI; Smart App Control blocks it on Windows |
+| Command          | What it does                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| `npm run dev`    | API on :5000 and client on :5173 (Vite proxies `/api`)                                           |
+| `npm test`       | Vitest in both workspaces                                                                        |
+| `npm run lint`   | oxlint over the whole repo                                                                       |
+| `npm run format` | Prettier over the whole repo                                                                     |
+| `npm run check`  | format check, lint, tests, build. Must pass before anything is called done                       |
+| `npm run knip`   | unused files, exports and dependencies. Runs in CI, since Smart App Control blocks it on Windows |
 
 ## Working rules
 
@@ -108,7 +108,7 @@ Check the branch diff for these and remove them.
 - try/catch that swallows, logs-and-rethrows, or wraps errors on paths that can't fail in practice.
 - Defensive checks for states the code can't reach.
 - Options, parameters, config or abstractions nobody asked for.
-- Unused exports, files and dependencies; leftover `console.log`.
+- Unused exports, files and dependencies, and leftover `console.log`.
 - Vague names: `data`, `info`, `handleStuff`, `utils.js`, `helpers.js`.
 - Nesting where an early return reads better.
 - UI on autopilot: stock fonts, purple gradients on white, predictable card grids. Each screen should look designed for this app.
@@ -125,4 +125,4 @@ Check the branch diff for these and remove them.
 
 - `docs/CODE0_LOG.md` records the developer's own Code0 sessions. Agents never write, invent or fill in entries.
 - Don't claim something works without running the command that proves it. Say what you didn't verify.
-- Escalation rules summarise regulations. Each one carries its source; don't change a number without checking that source.
+- Escalation rules summarise regulations. Each one carries its source, so don't change a number without checking that source.
