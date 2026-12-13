@@ -205,7 +205,7 @@ With the API down, the home page showed a raw JSON parse error and no landing pa
 
 ### 4. Testing
 
-Table-driven tests for the escalation dates: response periods, last filing days, 31 January, 29 February, and which action wins when several apply. I worked out the expected dates by hand and they matched. The session hit a usage limit partway, so I switched the agent behind Code0. The new one failed to start once on a sandbox timeout, then ran the suite, and all 30 escalation tests passed. [Prompt](docs/screenshots/code0-4-testing.jpg), [Test Writer's draft](docs/screenshots/code0-4-test-writer.webp), [agent switch](docs/screenshots/code0-4-codex-switch.jpg)
+Table-driven tests for the escalation dates: response periods, last filing days, 31 January, 29 February, and which action wins when several apply. Code0 worked out the expected dates by hand while its Test Writer drafted the tests, and the two matched. I checked the 31 January case by hand myself. The session hit a usage limit partway, so I switched the agent behind Code0. The new one failed to start once on a sandbox timeout, then ran the suite, and all 30 escalation tests passed. [Prompt](docs/screenshots/code0-4-testing.jpg), [Test Writer's draft](docs/screenshots/code0-4-test-writer.webp), [agent switch](docs/screenshots/code0-4-codex-switch.jpg)
 
 ## Known limitations
 
