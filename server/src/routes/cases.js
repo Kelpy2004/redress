@@ -86,6 +86,8 @@ casesRouter.post('/', async (req, res) => {
     ...complaint,
     userId: req.user._id,
     events: initialEvent ? [initialEvent] : [],
+    // only sample accounts have one, so their cases go when the account does
+    expiresAt: req.user.expiresAt,
   })
   res.status(201).json({ case: created })
 })

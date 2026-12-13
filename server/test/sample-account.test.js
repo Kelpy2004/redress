@@ -61,6 +61,23 @@ describe('sample accounts', () => {
     }
   })
 
+  it('deletes a case the visitor adds to a sample account along with the account', async () => {
+    const agent = request.agent(app)
+    const opened = await agent.post('/api/auth/sample')
+    const added = await agent.post('/api/cases').send({
+      title: 'ATM kept the cash',
+      company: 'Kestrel Bank',
+      sector: 'banking',
+      description: 'The ATM showed an error and debited the amount anyway.',
+      desiredOutcome: 'refund',
+    })
+    expect(added.status).toBe(201)
+
+    const user = await User.findById(opened.body.user.id)
+    const stored = await Case.findById(added.body.case._id)
+    expect(stored.expiresAt.getTime()).toBe(user.expiresAt.getTime())
+  })
+
   it('stops opening sample accounts once 100 have opened in the last hour', async () => {
     const recent = Array.from({ length: 100 }, (_, i) => ({
       name: 'Sample user',
