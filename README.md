@@ -108,6 +108,8 @@ Run from the repository root.
 | `npm run build`  | builds the client into `client/dist`                          |
 | `npm start`      | starts the API, which also serves `client/dist` in production |
 
+On Windows with Smart App Control on, the system blocks knip's native parser and MongoDB's own binaries. That is why knip runs in CI and development used an Atlas database.
+
 ## Escalation rules
 
 Each rule in `server/src/escalation/rules.js` links to its source and to the portal where the complaint is filed. The rules are short summaries of the regulations, checked against the sources below on 12 December 2026.
@@ -190,7 +192,7 @@ The four Code0 sessions, with prompts, what was kept and what was checked, are i
 1. **Understanding the application.** Traced how the home page's database status travels from React through the Vite proxy to Express and Mongoose. The trace showed the health check reads Mongoose's cached connection state and never pings the database. Checked against `server/src/db.js`; no code changed. [Screenshot](docs/screenshots/code0-1-understanding.jpg)
 2. **API design review.** Before the cases API existed, asked what should happen when one user requests another user's complaint. The answer: query by case id and user id together, answer 404 rather than 403, and take the user id only from the signed session. The API follows that, and a test with two real accounts checks it on reads, updates, deletes and contacts. [Screenshot](docs/screenshots/code0-2-ownership.jpg)
 3. **Debugging.** With the API down, the home page showed a raw JSON parse error and no landing page. Code0 found two causes, wrote a failing client test first, then fixed both. Checked in the browser before and after. [Before the fix](docs/screenshots/code0-3-debugging-before.webp), [prompt](docs/screenshots/code0-3-debugging-prompt.jpg), [result](docs/screenshots/code0-3-debugging-result.jpg)
-4. **Testing.** Table-driven tests for the escalation dates: response periods, last filing days, 31 January, 29 February, and which action wins when several apply. The expected dates were worked out by hand and matched. The session hit a usage limit partway, and switching the agent behind Code0 first failed on a sandbox error before it finished. [Prompt](docs/screenshots/code0-4-testing.jpg), [Test Writer's draft](docs/screenshots/code0-4-test-writer.webp), [agent switch](docs/screenshots/code0-4-codex-switch.jpg)
+4. **Testing.** Table-driven tests for the escalation dates: response periods, last filing days, 31 January, 29 February, and which action wins when several apply. The expected dates were worked out by hand and matched. The session hit a usage limit partway, so the agent behind Code0 was switched; the new one failed to start once on a sandbox timeout, then ran the suite and all 30 escalation tests passed. [Prompt](docs/screenshots/code0-4-testing.jpg), [Test Writer's draft](docs/screenshots/code0-4-test-writer.webp), [agent switch](docs/screenshots/code0-4-codex-switch.jpg)
 
 ## Known limitations
 
@@ -201,4 +203,3 @@ The four Code0 sessions, with prompts, what was kept and what was checked, are i
 - Redress sends no emails or notifications. The case page can put the last filing day in your own calendar instead.
 - No documents. Keep receipts and emails yourself; the case file records their reference numbers.
 - The live demo is on a free plan that sleeps after about 15 minutes without visitors, so the first request after that is slow.
-- On the development machine, Windows Smart App Control blocks MongoDB's own binaries and knip's parser, so development used an Atlas test database and knip runs only in CI.

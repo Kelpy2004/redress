@@ -100,9 +100,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Secrets live in `server/.env`, which is git-ignored. A new variable goes into `server/.env.example` and `server/src/config.js` in the same change.
 - No new dependency without a reason you can state in one sentence. Prefer what the platform already has: `node:crypto`, `fetch`, `node --watch`, `--env-file`.
 
-## What counts as slop here
+## Before each commit
 
-Check the branch diff for these before every commit, and remove them.
+Check the branch diff for these and remove them.
 
 - Comments that narrate what the next line does. Comment on why, and only when it isn't obvious.
 - try/catch that swallows, logs-and-rethrows, or wraps errors on paths that can't fail in practice.
