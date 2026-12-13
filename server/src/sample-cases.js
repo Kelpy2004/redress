@@ -1,7 +1,4 @@
-// The cases behind "Try it with a sample account". Dates count back from the day the account
-// opens, so each case is always at the same point on its ladder: one bank complaint ready for the
-// RBI Ombudsman, one with ten days left, a missed refund promise, an insurer's partial decision,
-// an airline that hasn't replied, and one case already resolved.
+// dates count back from today so each case always sits at the same point on its ladder
 export function sampleCases(today) {
   const midnight = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())
   const ago = (days) => new Date(midnight - days * 86_400_000)

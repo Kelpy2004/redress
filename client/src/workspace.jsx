@@ -23,7 +23,6 @@ function OpenCaseLink() {
 const daysUntil = (date) => Math.round((Date.parse(date) - Date.parse(todayInIndia())) / 864e5)
 const washes = { due: '#fbe4e1', open: '#fdf0c4', stamp: '#ecebf7', done: '#e2efe7' }
 
-// Each case that needs something from the user becomes a ticket on the desk.
 function actionCard(action) {
   const days = daysUntil(action.date)
   const tone = action.priority === 2 ? 'open' : 'due'
@@ -166,7 +165,6 @@ function Dashboard({ summary }) {
     </>
   )
 }
-// A case as a ticket: its status and sector, where it stands on the ladder, what is at stake.
 function caseTicket(c) {
   const step = c.nextStep
   const live = c.status === 'open' || c.status === 'escalated'
@@ -297,7 +295,7 @@ export function Workspace({ route, onExpired, user }) {
         />
       </>
     )
-  // A save reloads the same page in place, so it stays on screen and can show what changed.
+  // a save reloads in place so the page stays and can show what changed
   if (state.endpoint !== endpoint) return <output>Loading your case files…</output>
   if (state.error)
     return (

@@ -27,8 +27,7 @@ function dates(rung, i) {
   )
 }
 
-// The ladder draws itself the first time it scrolls into view: each rung's window grows in turn
-// from the bottom, as a case climbs, then today's line rises and a missed promise drops in.
+// animates once, the first time it scrolls into view
 function useFirstSight() {
   const ref = useRef(null)
   const [seen, setSeen] = useState('')
@@ -38,7 +37,7 @@ function useFirstSight() {
         if (!entry.isIntersecting) return
         setSeen('play')
         watcher.disconnect()
-        // After the opening sequence, later changes animate at once instead of on its schedule.
+        // after the intro, later changes animate straight away
         setTimeout(() => setSeen('play settled'), 1800)
       },
       { threshold: 0.35 },

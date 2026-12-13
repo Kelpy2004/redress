@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema({
   expiresAt: Date,
 })
 
-// MongoDB removes a document once its expiresAt has passed. Only sample accounts have one.
+// ttl index: mongo deletes it after expiresAt, only sample accounts set it
 userSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 })
 
 export const User = mongoose.model('User', userSchema)

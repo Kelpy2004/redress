@@ -1,7 +1,6 @@
 import { motion } from 'motion/react'
 
-// A complaint ticket: the case on the left, a tear-off stub on the right with what is at stake
-// and the date that matters. The same card is the landing deck, the case desk and the case list.
+// same card on the landing deck, case desk and case list
 export function TicketCard({ tone, kind, code, title, sub, rungs, now, next, stub, ...props }) {
   return (
     <motion.article className="ticket" data-tone={tone} {...props}>

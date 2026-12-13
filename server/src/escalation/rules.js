@@ -1,6 +1,4 @@
-// A complaint climbs a ladder: the company, then the authority for its sector, then the consumer
-// commission. Each sector below works out when its authority opens and closes from the timeline;
-// nextStep picks the rung above the case's current level.
+// ladder: company -> sector authority -> consumer commission
 
 const sources = {
   rbi: 'https://rbi.org.in/Scripts/FAQDisplay.aspx?Id=153',
@@ -19,7 +17,7 @@ const addDays = (date, days) => day(new Date(date).getTime() + days * dayMs)
 const daysBetween = (first, last) => (Date.parse(last) - Date.parse(first)) / dayMs
 const unhappy = (reply) => ['partial', 'rejected'].includes(reply?.outcome)
 
-// Calendar months, clamped to the last day: 31 January plus one month is 28 or 29 February.
+// clamp to month end, 31 jan + 1 month = 28/29 feb
 function addMonths(date, months) {
   const start = new Date(date)
   const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + months + 1, 0))
@@ -29,7 +27,7 @@ function addMonths(date, months) {
 
 const authorities = {
   banking({ received, company, reply }, complaint) {
-    // Dates depend on the response period that applies to the payment, which the user confirms.
+    // depends on the payment response period, user confirms it
     const expiry = complaint.bankWaitDays ? addDays(received, complaint.bankWaitDays) : null
     const contact = company.findLast(
       (e) => ['reply', 'promise'].includes(e.type) && day(e.date) >= received,
@@ -51,7 +49,7 @@ const authorities = {
   },
 
   insurance({ company, reply }) {
-    // The clock runs from the last written representation; a phone call doesn't start it.
+    // clock starts from the last written complaint, a phone call doesnt count
     const written = company.findLast((e) => e.type === 'filed' && e.channel !== 'phone')
     const anchor = written ? day(written.date) : null
     const decision = anchor && reply && day(reply.date) >= anchor ? reply : null
@@ -85,7 +83,7 @@ const authorities = {
   },
 
   airline({ reply }) {
-    // AirSewa's timeline depends on the grievance category, so only a bad reply gives a date.
+    // airsewa timeline depends on category, so only a bad reply gives a date
     return {
       level: 'airsewa',
       name: 'AirSewa',
@@ -185,8 +183,7 @@ export function nextStep(complaint, now = new Date()) {
     }
 
   const next = level === 'company' ? authority : last
-  // When the next level has no filing deadline we can calculate (the helpline, AirSewa, or a bank
-  // whose response period isn't confirmed), the commission's limitation is the date that matters.
+  // no deadline for the next level? then the commission limit is the one that matters
   const limit = next.closes ? next : last
   return {
     ...step,

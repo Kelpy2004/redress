@@ -4,7 +4,7 @@ import { afterEach } from 'vitest'
 
 afterEach(cleanup)
 
-// jsdom has no layout, so it has no IntersectionObserver: report every element as seen.
+// jsdom has no IntersectionObserver, treat everything as in view
 globalThis.IntersectionObserver = class {
   constructor(callback) {
     this.callback = callback
@@ -16,7 +16,7 @@ globalThis.IntersectionObserver = class {
   disconnect() {}
 }
 
-// Nor ResizeObserver, which the smooth scroll uses to measure the page.
+// or ResizeObserver, which the smooth scroll needs
 globalThis.ResizeObserver = class {
   observe() {}
   unobserve() {}

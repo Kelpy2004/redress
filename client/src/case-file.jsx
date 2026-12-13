@@ -72,7 +72,6 @@ function downloadDeadline(complaint, step) {
   setTimeout(() => URL.revokeObjectURL(link.href))
 }
 
-// The two dates the ladder can't work out from the timeline, asked for right under it.
 function MissingDates({ complaint, save }) {
   const cause = !complaint.causeDate
   const bank = complaint.sector === 'banking' && !complaint.bankWaitDays
@@ -156,7 +155,7 @@ function Evidence({ event, fresh, overdue, onEdit, onRemove, children }) {
 
 export function CaseFile({ record, reload, user }) {
   const c = record.case
-  // A sample account's name and address are made up, so its draft keeps the placeholders.
+  // sample account name is made up, keep the placeholders
   const signer = user && !user.sample ? user : undefined
   const step = record.nextStep
   const [editing, setEditing] = useState(null)
@@ -197,7 +196,7 @@ export function CaseFile({ record, reload, user }) {
     </button>
   )
   const events = [...c.events].sort((a, b) => new Date(a.date) - new Date(b.date))
-  // Contacts on the page when it opened; anything logged after that is marked fresh.
+  // anything logged after the page opened gets marked fresh
   const [opened] = useState(() => new Set(c.events.map((e) => e._id)))
   return (
     <article className="file">

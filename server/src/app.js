@@ -24,7 +24,7 @@ export function createApp({ clientDist, jwtSecret, secureCookies = false } = {})
   app.use('/api/dashboard', session, dashboardRouter)
   app.use('/api', notFound)
 
-  // In production the API also serves the built React app, so there is one origin and no CORS.
+  // prod serves the built client too, one origin so no cors
   if (clientDist) {
     app.use(express.static(clientDist))
     app.get('/{*path}', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')))

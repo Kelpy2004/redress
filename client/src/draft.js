@@ -31,8 +31,7 @@ function line(event) {
   return text
 }
 
-// A plain template, not generated text: every sentence comes from what the user logged. Without
-// a signer the closing keeps placeholders for the user to fill in.
+// plain template, every line comes from what the user logged. no signer = placeholders
 export function draftEscalation(complaint, step, signer) {
   const to = nextRung(step).name
   const { company } = complaint

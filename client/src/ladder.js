@@ -8,10 +8,10 @@ const phrases = {
   'National Consumer Helpline': 'the National Consumer Helpline',
   'Consumer commission': 'the consumer commission',
 }
-// The authority's name as it reads inside a sentence: "the RBI Ombudsman", but "AirSewa".
+// "the RBI Ombudsman" but just "AirSewa"
 export const named = (name) => phrases[name] || name
 
-// The engine's levels map onto three rungs: the company, its sector's authority, the commission.
+// engine levels fold into 3 rungs: company, authority, commission
 const rungIndex = (level) => (level === 'company' ? 0 : level === 'commission' ? 2 : 1)
 export const currentRung = (step) => rungIndex(step.level)
 
@@ -21,7 +21,7 @@ export function nextRung(step) {
 
 const closing = (step) => step.daysLeft !== null && step.daysLeft >= 0 && step.daysLeft <= 14
 
-// Mirrors the dashboard's action rules so a case reads the same in the list and on its page.
+// same rules as the dashboard so list and case page agree
 export function urgency(step) {
   if (!step.ladder.length) return null
   if (closing(step) || step.brokenPromise) return 'due'
@@ -60,7 +60,7 @@ export function instruction(step) {
   return fallback
 }
 
-// The first of each month on the axis, about six labels whatever the span.
+// month ticks, ~6 labels whatever the span
 function months(start, end) {
   const firsts = []
   const date = new Date(start)
@@ -85,7 +85,6 @@ function months(start, end) {
     }))
 }
 
-// Where each rung's window sits on a shared time axis, as percentages of its width.
 export function ladderLayout(step, today) {
   const [company, authority, commission] = step.ladder
   const current = rungIndex(step.level)

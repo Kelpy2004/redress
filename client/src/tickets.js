@@ -1,8 +1,6 @@
 import { displayDate, money } from './case-labels.js'
 
-// Sample complaint tickets for the landing page, as on 12 Dec 2026. Dates follow the same rules
-// the server uses: RBI from the bank's response period, the Insurance Ombudsman a month after the
-// insurer's reply, the Helpline 30 days after filing, the commission two years from the cause.
+// landing page tickets as of 12 Dec 2026, dates use the server rules
 const samples = [
   {
     ref: 'BK-1084',

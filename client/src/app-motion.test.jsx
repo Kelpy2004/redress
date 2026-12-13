@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { Count } from './app-motion.jsx'
 
-// Motion reports a last value when a running animation is stopped; see landing.test.jsx.
+// same motion stub as landing.test.jsx
 vi.mock('motion/react', async (importOriginal) => ({
   ...(await importOriginal()),
   useInView: () => true,

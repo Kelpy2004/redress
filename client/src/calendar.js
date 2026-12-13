@@ -1,6 +1,6 @@
 import { named } from './ladder.js'
 
-// iCalendar (RFC 5545) text values escape these characters.
+// rfc 5545 escapes these in text values
 const escape = (text) => text.replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n')
 const compact = (isoDate) => isoDate.replaceAll('-', '')
 
@@ -10,8 +10,7 @@ function nextDay(isoDate) {
   return d.toISOString().slice(0, 10)
 }
 
-// Lines longer than 75 bytes continue on the next line after a space. Counting characters would
-// split a ₹ (three bytes in UTF-8) across two lines.
+// fold at 75 bytes not chars, a ₹ is 3 bytes and must not split
 function fold(line) {
   const parts = []
   let current = ''
@@ -30,8 +29,6 @@ function fold(line) {
   return parts.join('\r\n ')
 }
 
-// One all-day event on the last filing day, with reminders a week and a day before it, for any
-// calendar app to import.
 export function deadlineEvent({ caseId, title, date, authority, url }, now = new Date()) {
   const summary = escape(`Last day for ${named(authority)}: ${title}`)
   const alarm = (trigger) => [

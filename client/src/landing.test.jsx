@@ -2,8 +2,7 @@ import { render } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { Landing } from './landing.jsx'
 
-// Motion reports a last value when a running animation is stopped, and jsdom never runs one, so
-// stand in for it: every figure is in view and stopping it sends one more update.
+// jsdom never runs motion, so fake it: always in view, stop() sends one more update
 vi.mock('motion/react', async (importOriginal) => ({
   ...(await importOriginal()),
   useInView: () => true,

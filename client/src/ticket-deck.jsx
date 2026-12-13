@@ -5,8 +5,6 @@ import { dealt, openTicket } from './motion-settings.js'
 
 const away = { x: -1100, y: -800, rotate: -38 }
 
-// The top ticket of the deck. Dragging bends it toward the hand; let go far or fast enough and
-// it is thrown in that direction.
 function Throwable({ ticket, onThrow }) {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -42,8 +40,7 @@ function Throwable({ ticket, onThrow }) {
   )
 }
 
-// The card's headline, letters arriving out of order like a sign being put up. Letters stay
-// grouped by word so a line never breaks inside one.
+// letters grouped by word so a line never breaks mid word
 function Caption({ text }) {
   const count = text.length
   let at = 0
@@ -72,15 +69,12 @@ function Caption({ text }) {
     </p>
   )
 }
-// A deck of tickets dealt onto the page. Each card has a ticket, a caption and a wash colour
-// the band behind it fades to; cards with an href can be opened.
 export function TicketDeck({ cards }) {
   const stage = useRef(null)
   const top = useRef(null)
   const [turn, setTurn] = useState(0)
   const [throwTo, setThrowTo] = useState(away)
   const card = cards[turn % cards.length]
-  // Scrolling down carries the deck off toward the top left, as if swept off the desk.
   const { scrollYProgress } = useScroll({ target: stage, offset: ['start start', 'end start'] })
   const sweepX = useTransform(scrollYProgress, [0, 1], ['0vw', '-55vw'])
   const sweepY = useTransform(scrollYProgress, [0, 1], ['0vh', '-45vh'])
