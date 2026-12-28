@@ -1,6 +1,6 @@
 # Redress global: plan and architecture
 
-Written on 28 Dec 2026. The rule engine, the packs for six regions and the first version of the prover are built in `packages/rules`. Everything else here is planned. The live app still runs the code described in [PLAN.md](PLAN.md).
+Written on 28 Dec 2026 and updated on 29 Dec. The rule engine, the packs for six regions, the prover and the code for drafting rules are built in `packages/rules`. No AI model has been run on it yet. Everything else here is planned. The live app still runs the code described in [PLAN.md](PLAN.md).
 
 ## 1. What stops Redress from working outside India
 
@@ -70,11 +70,18 @@ It found a real mistake on its first run. The UK bank rule said the route closes
 
 The prover also compares two versions of a rule. It has already proved that the UK's planned cut from 8 weeks to 6 for energy leaves nobody waiting longer or with less time to file.
 
-Still to build:
+Given a route's official page, an AI model drafts the new rule. Code then checks the draft, and the solver finds one person for each way the dates change, or proves there's nobody. For the UK telecoms change it finds someone who complained on 8 April 2026, whose route opens on 20 May and not on 3 June. A person approves the change from those examples and the source page.
 
-- When an official page changes, an AI model drafts the new rule. The solver compares it with the current one and lists the people it affects, with dates, such as "complained on 7 April, waits 8 weeks" and "complained on 8 April, waits 6". A person approves the change from those examples and the source page.
-- A benchmark of real past changes with known answers. It measures how often the draft is right, and how many of the wrong ones the solver catches.
+Testing the comparison turned up a serious bug in it. It treated any reply as a final response, so a rule that stopped accepting ordinary replies came back as affecting nobody. It now asks about no reply, an ordinary reply and a final response separately, and it knows a written complaint can come later than the first one.
 
+What the checks can't do:
+
+- They caught 9 of 14 wrong drafts written for the tests. A real number from the page used in the wrong place gets through, so a person still has to read the page.
+- They can't tell when the model wrongly says nothing changed. The benchmark measures that, with four rules that are out of date or were wrong and twelve that are still right.
+
+A trial of the benchmark, with a small script in place of the model, showed that looking for the old wording isn't a good enough trigger. All four pages still have the old rule's numbers somewhere. The telecoms page says providers had 8 weeks before April, and the Australian page gives 45 days for a different kind of complaint. So the weekly job has to ask the model about every page whose text changed.
+
+Still to build: that weekly job, opening the pull request, and the first benchmark results from a real model.
 AWS checks its access policies this way with a language called Cedar [7]. For law, the closest work is Catala, a programming language from Inria [8], and a 2026 paper that compares several AI-written versions of the same law with a solver to find edge cases [9].
 
 ### 5.2 Reminders that survive a dead machine
@@ -124,7 +131,7 @@ Each choice had to pass three tests. Does the product need it? Do employers ask 
 | Proofs                  | Z3                                                  | It handles whole-number arithmetic well, returns real examples, and runs in Node with nothing to install                                                   | Lean. It can prove more, but a person writes the proofs, and nobody would do that for each rule change |
 | Reminder service        | Rust with Tokio, tested with Turmoil and Stateright | No pauses, small memory, and the best tools for simulating a network. Stateright tries every order of events in small cases, Turmoil runs long random ones | Go. Simpler, with weaker support for this kind of testing                                              |
 | Sync and encryption     | Automerge and the browser's Web Crypto              | Merging is solved and well tested there, and no encryption code is written by hand                                                                         | A server that merges edits. It would have to read them                                                 |
-| AI and its measurements | Python 3.12 with FastAPI                            | The best libraries for PDFs, email and evaluation are in Python                                                                                            | Doing it in TypeScript, with weaker tools for evaluation                                               |
+| AI and its measurements | Python 3.12 with FastAPI                            | The best libraries for PDFs, email and evaluation are in Python. Drafting rules stays in TypeScript, next to the prover and the pack format                | Doing it in TypeScript, with weaker tools for evaluation                                               |
 | Web                     | Next.js 16 with React 19                            | Guide pages are rendered on the server for search engines. The app itself runs on the device                                                               | Vite only. Fine for the app, wrong for public pages in several languages                               |
 | API                     | Fastify 5, Zod, OpenAPI                             | Close to the Express code I have, and one schema validates, types and documents a request                                                                  | NestJS. Common in job ads, but built for bigger teams                                                  |
 | Database                | PostgreSQL with Drizzle                             | Accounts, devices, shares and encrypted changes point at each other. Row-level security keeps people apart inside the database                             | MongoDB. It suited one document per case, and the server no longer has that document                   |
@@ -187,10 +194,11 @@ sequenceDiagram
   participant H as Reviewer
   participant R as reminders
   participant P as Person
-  C->>S: is the wording still there?
+  C->>S: is the text the same as last week?
   S-->>C: no, it changed
   C->>M: old rule and new page
   M-->>C: draft rule, with the sentences it came from
+  C->>C: is each sentence on the page, and each number in one?
   C->>Z: compare the old and new rule
   Z-->>C: who waits longer, who loses time, with dates
   C->>H: pull request with the page, the draft and the examples
@@ -207,9 +215,9 @@ apps/
   api/            Fastify: accounts, devices, sync, shares
 services/
   reminders/      Rust: Raft, timers, the simulator
-  documents/      Python: reading letters, drafting rules, benchmarks
+  documents/      Python: reading letters and its benchmark
 packages/
-  rules/          engine, country packs, prover, source check. Built
+  rules/          engine, country packs, prover, source check, rule drafting. Built
   casefile/       Automerge document, encryption, sharing
   contracts/      Zod schemas shared by web and api
 infra/            Terraform
@@ -253,12 +261,12 @@ Changing a rule is a pull request on the YAML file. Someone who knows consumer l
 
 ## 9. Where AI is used, and where it isn't
 
-| Job                                           | Who does it                                              |
-| --------------------------------------------- | -------------------------------------------------------- |
-| Working out a date or whether a route is open | The rule engine. Never the model                         |
-| Drafting a rule when a page changes           | The model drafts, the prover compares, a person approves |
-| Reading an email or a letter                  | The model proposes, the person confirms                  |
-| Drafting the complaint                        | A template on the device, filled with confirmed facts    |
+| Job                                           | Who does it                                                           |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| Working out a date or whether a route is open | The rule engine. Never the model                                      |
+| Drafting a rule when a page changes           | The model drafts, code checks, the prover compares, a person approves |
+| Reading an email or a letter                  | The model proposes, the person confirms                               |
+| Drafting the complaint                        | A template on the device, filled with confirmed facts                 |
 
 Reading a letter means sending it out, which breaks the promise in 5.3 for that one document. So it's off by default, the app asks each time, card and account numbers are masked on the device first, and nothing is stored. Someone who says no can still type the contact in.
 
@@ -341,7 +349,7 @@ The AWS figures are from its public price lists on 28 Dec 2026, before tax, traf
 | Reminder service           | The simulator, thousands of seeds on every pull request and more overnight. A failing seed becomes a permanent test       |
 | Sync                       | Random edits on several devices in random order, which must all end with the same case                                    |
 | Encryption                 | A test that searches everything the server stores for the text of a case                                                  |
-| AI                         | The benchmark for rule drafts and the letters in section 9                                                                |
+| AI                         | The benchmark for rule drafts, built but not run on a model yet. Then the letters in section 9                            |
 | Whole journeys             | Playwright: a delayed flight in Spain, a UK bank complaint over Christmas, an Indian insurance claim, one of them offline |
 
 The proofs have limits. They cover 2001 to 2060, they use one reading of each rule, and the random comparison with the engine is a check and not a proof.
@@ -350,17 +358,17 @@ The proofs have limits. They cover 2001 to 2060, they use one reading of each ru
 
 Each one ends in a release and leaves the live site working.
 
-| #   | Milestone              | Done when                                                                                                                                 | Needs |
-| --- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 0   | Engine and packs       | Six regions, matches the live engine for India. Done                                                                                      |       |
-| 1   | Prover                 | Every pack proved free of lockouts or listed with a warning. Two versions of a rule can be compared. Done                                 | 0     |
-| 2   | Global in the live app | You can open a UK or Canadian case on today's site, in its own currency, and see its routes                                               | 0     |
-| 3   | Rule drafting          | The April 2026 UK telecoms change is drafted from the page, compared by the prover and opened as a pull request. The benchmark runs in CI | 1     |
-| 4   | Reminders, one node    | The Rust service sends the live app's reminders. The simulator crashes it at every step and loses nothing                                 | 2     |
-| 5   | Reminders, three nodes | Raft passes a million simulated runs. With three real processes in CI, killing any one while reminders are due loses none                 | 4     |
-| 6   | Encrypted case files   | Two devices, offline edits, recovery code, sharing. Old cases moved. Someone from outside has reviewed the design                         | 2     |
-| 7   | Guide pages, letters   | Public pages for all six regions, Hindi as the second language, reading a letter with consent                                             | 3, 6  |
-| 8   | AWS                    | Terraform builds everything from nothing. The load and failure results are in the README                                                  | 5, 6  |
+| #   | Milestone              | Done when                                                                                                                                                                               | Needs |
+| --- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 0   | Engine and packs       | Six regions, matches the live engine for India. Done                                                                                                                                    |       |
+| 1   | Prover                 | Every pack proved free of lockouts or listed with a warning. Two versions of a rule can be compared. Done                                                                               | 0     |
+| 2   | Global in the live app | You can open a UK or Canadian case on today's site, in its own currency, and see its routes                                                                                             | 0     |
+| 3   | Rule drafting          | The April 2026 UK telecoms change is drafted from the page, compared by the prover and opened as a pull request. The benchmark runs in CI. The drafting, checks and benchmark are built | 1     |
+| 4   | Reminders, one node    | The Rust service sends the live app's reminders. The simulator crashes it at every step and loses nothing                                                                               | 2     |
+| 5   | Reminders, three nodes | Raft passes a million simulated runs. With three real processes in CI, killing any one while reminders are due loses none                                                               | 4     |
+| 6   | Encrypted case files   | Two devices, offline edits, recovery code, sharing. Old cases moved. Someone from outside has reviewed the design                                                                       | 2     |
+| 7   | Guide pages, letters   | Public pages for all six regions, Hindi as the second language, reading a letter with consent                                                                                           | 3, 6  |
+| 8   | AWS                    | Terraform builds everything from nothing. The load and failure results are in the README                                                                                                | 5, 6  |
 
 Milestones 3, 4 and 6 don't depend on each other, so any one of them can come first. If there's only time for two after milestone 2, I'd do 3 and 5, one AI project and one distributed system. Milestone 5 needs 4 first.
 
