@@ -39,6 +39,16 @@ For a draft with a new rule, the report has the rule, the quotes, and one person
 
 `test/draft.test.ts` runs 14 wrong drafts through the checks. They catch 9. The 5 they miss use a real number from the page in the wrong place, leave something out, or say that nothing changed. Read the page before you approve a draft.
 
+## Watch the pages
+
+```
+npm run watch-pages -w @redress/rules
+```
+
+This compares each official page with `fingerprints.json`, which holds a short hash of every sentence. A page that changed goes through the same drafting and checks, and a draft that passes is written into its pack. The report lists the new sentences that have a period or a date in them, even when the model says nothing changed.
+
+`.github/workflows/watch-pages.yml` runs it every Monday and opens a pull request, or an issue when there's no change to propose. The reviewer updates `mentions` and `checkedOn` by hand.
+
 ## Benchmark
 
 ```

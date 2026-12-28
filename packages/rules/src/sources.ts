@@ -2,12 +2,16 @@ import { periodPattern } from './dates.ts'
 
 const plain = (text: string) => text.replace(/\s+/g, ' ').toLowerCase()
 
+// one line for each paragraph, list item or table row
 export const pageText = (html: string) =>
   html
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/<\/?(p|div|li|tr|h[1-6]|section|br)\b[^>]*>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#?\w+;/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/ +/g, ' ')
+    .replace(/ ?\n[ \n]*/g, '\n')
     .trim()
 
 export async function readPage(url: string): Promise<string> {
@@ -26,7 +30,7 @@ export function missingPhrases(text: string, phrases: string[]): string[] {
 }
 
 // a model tidies up quotes and dashes when it copies a sentence, so only words and numbers count
-const words = (text: string) =>
+export const words = (text: string) =>
   ` ${text
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
@@ -64,6 +68,14 @@ function spellings(value: string): string[] {
     ),
   )
 }
+
+const amount = `(\\d+|${[...numbers.values()].join('|')})`
+const months =
+  'january|february|march|april|may|june|july|august|september|october|november|december'
+const periodOrDate = new RegExp(
+  `\\b(${amount} (\\w+ )?(day|week|month|year)s?|\\d{1,2} (${months}) \\d{4}|(${months}) \\d{1,2} \\d{4})\\b`,
+)
+export const hasPeriodOrDate = (text: string) => periodOrDate.test(words(text))
 
 // a period like "8 weeks" or a date like "2026-04-08", however the text writes it
 export const says = (text: string, value: string) =>

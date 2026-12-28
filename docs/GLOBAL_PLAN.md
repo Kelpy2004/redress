@@ -79,9 +79,12 @@ What the checks can't do:
 - They caught 9 of 14 wrong drafts written for the tests. A real number from the page used in the wrong place gets through, so a person still has to read the page.
 - They can't tell when the model wrongly says nothing changed. The benchmark measures that, with four rules that are out of date or were wrong and twelve that are still right.
 
-A trial of the benchmark, with a small script in place of the model, showed that looking for the old wording isn't a good enough trigger. All four pages still have the old rule's numbers somewhere. The telecoms page says providers had 8 weeks before April, and the Australian page gives 45 days for a different kind of complaint. So the weekly job has to ask the model about every page whose text changed.
+A trial of the benchmark, with a small script in place of the model, showed that looking for the old wording isn't a good enough trigger. All four pages still have the old rule's numbers somewhere. The telecoms page says providers had 8 weeks before April, and the Australian page gives 45 days for a different kind of complaint. So the weekly job asks the model about every page whose text changed.
 
-Still to build: that weekly job, opening the pull request, and the first benchmark results from a real model.
+That job is a GitHub workflow. It keeps a hash of each sentence, never the page's text, and compares them every Monday. When a page changes it opens a pull request that touches only that route's rules, or an issue when there's nothing to propose. The part that can write to the repository runs separately and never gets the AI key. It has run in a throwaway copy of the repository with the script standing in for the model, and not on GitHub yet.
+
+Still to do: the first benchmark results from a real model, and running the benchmark in CI.
+
 AWS checks its access policies this way with a language called Cedar [7]. For law, the closest work is Catala, a programming language from Inria [8], and a 2026 paper that compares several AI-written versions of the same law with a solver to find edge cases [9].
 
 ### 5.2 Reminders that survive a dead machine

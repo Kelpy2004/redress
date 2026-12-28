@@ -12,6 +12,7 @@
     "typecheck": "tsc",
     "check-sources": "node scripts/check-sources.ts",
     "draft-rule": "node --env-file-if-exists=.env scripts/draft-rule.ts",
+    "watch-pages": "node --env-file-if-exists=.env scripts/watch-pages.ts",
     "benchmark": "node --env-file-if-exists=.env scripts/benchmark.ts"
   },
   "dependencies": {
