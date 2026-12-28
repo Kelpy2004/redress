@@ -3,36 +3,31 @@ import { describe, expect, it, vi } from 'vitest'
 import { addPeriod } from '../src/dates.ts'
 import { packs, type Rule } from '../src/packs.ts'
 import {
+  answers,
   anyOf,
+  type Effect,
+  findAffected,
   findLockout,
-  findWorseOff,
   fixed,
   isBefore,
   isOn,
   not,
   Question,
+  sameRule,
   solveRule,
   unknownCase,
 } from '../src/prover.ts'
-import { routesFor } from '../src/routes.ts'
+import { timing } from '../src/routes.ts'
 
 // one proof can take a few seconds, more on CI
 vi.setConfig({ testTimeout: 120_000 })
 
-const rules = packs.flatMap(({ countries, holidays, routes }) =>
-  routes.flatMap(({ id, sectors, rules }) =>
-    rules.map((rule, i) => ({
-      id,
-      rule,
-      holidays,
-      country: countries[0]!,
-      sector: sectors[0]!,
-      until: rules[i + 1]?.complaintsFrom,
-    })),
-  ),
+const rules = packs.flatMap(({ holidays, routes }) =>
+  routes.flatMap(({ id, rules }) => rules.map((rule) => ({ id, rule, holidays }))),
 )
 const ruleOf = (id: string) => rules.findLast((r) => r.id === id)!
 const energy = ruleOf('gb-energy-ombudsman').rule
+const insurance = ruleOf('in-insurance-ombudsman').rule
 
 const date = (from: string, days: number) => addPeriod(from, `${days} days`)
 
@@ -54,43 +49,37 @@ describe('the solver', () => {
   it('gives the same opening and last day as the engine', async () => {
     const days = fc.integer({ min: 0, max: 2500 })
     const random = fc.record({
-      picked: fc.constantFrom(...rules.filter(({ rule }) => rule.wait !== 'ask')),
+      picked: fc.constantFrom(...rules),
       cause: fc.integer({ min: 0, max: 1500 }).map((n) => date('2020-01-01', n)),
       complainedAfter: days,
-      repliedAfter: fc.option(days),
+      wroteAfter: fc.integer({ min: 0, max: 60 }),
+      repliedAfter: days,
+      answer: fc.constantFrom(...answers),
+      responseDays: fc.integer({ min: 1, max: 120 }),
     })
     await fc.assert(
-      fc.asyncProperty(random, async ({ picked, cause, complainedAfter, repliedAfter }) => {
-        const { rule, holidays, country, sector, id, until } = picked
-        const complaint = date(cause, complainedAfter)
-        fc.pre(!rule.complaintsFrom || complaint >= rule.complaintsFrom)
-        fc.pre(!until || complaint < until)
-        const replyDate = repliedAfter === null ? undefined : date(complaint, repliedAfter)
+      fc.asyncProperty(random, async ({ picked, cause, answer, responseDays, ...after }) => {
+        const { rule, holidays } = picked
+        const complaint = date(cause, after.complainedAfter)
+        const written = date(complaint, after.wroteAfter)
+        const replyDate = answer === 'none' ? undefined : date(written, after.repliedAfter)
         const reply = replyDate ? { date: replyDate, outcome: 'rejected' as const } : undefined
+        const finalReply = answer === 'finalReply' ? reply : undefined
         const lastContact = replyDate ?? complaint
-        const written = complaint
-        const engine = routesFor(
-          {
-            country,
-            companyCountry: 'FR',
-            sector,
-            cause,
-            complaint,
-            written,
-            reply,
-            finalReply: reply,
-            lastContact,
-          },
-          complaint,
-        ).find((route) => route.id === id)!
+        const engine = timing(
+          rule,
+          { cause, complaint, written, reply, finalReply, lastContact, responseDays },
+          holidays,
+        )
 
         const q = new Question()
-        const facts = unknownCase(q, reply !== undefined)
+        const facts = unknownCase(q, answer)
         q.assume(isOn(facts.cause, cause), isOn(facts.complaint, complaint))
+        q.assume(isOn(facts.written, written), q.companyDays.eq(responseDays))
         if (facts.reply) q.assume(isOn(facts.reply, lastContact))
         const { opening, limits } = solveRule(q, rule, facts, holidays)
-        const solved = await q.example({ ...facts, opening })
-        expect(solved?.opening ?? null).toBe(engine.opens)
+        const solved = await q.example({ cause: facts.cause, opening })
+        expect(solved?.opening).toBe(engine.opening)
 
         const closesOn = limits.map(({ day, applies }) =>
           engine.closes ? applies.and(isOn(day, engine.closes)) : applies,
@@ -107,11 +96,19 @@ describe('the solver', () => {
 })
 
 describe('proofs about every possible case from 2001 to 2060', () => {
+  const affected = async (effect: Effect, older: Rule, newer: Rule) => {
+    for (const answer of answers) {
+      const person = await findAffected([effect], older, newer, { holidays: [], answer })
+      if (person) return person
+    }
+    return null
+  }
+
   it('nobody who complained in time is shut out while the company answers', async () => {
     const shutOut = new Set<string>()
     for (const { id, rule, holidays } of rules) {
-      for (const replied of [false, true]) {
-        if (await findLockout(rule, holidays, replied)) shutOut.add(id)
+      for (const answer of answers) {
+        if (await findLockout(rule, holidays, answer)) shutOut.add(id)
       }
     }
     // the six years here run until the ombudsman has the complaint, and the note warns about it
@@ -120,34 +117,59 @@ describe('proofs about every possible case from 2001 to 2060', () => {
 
   it('the planned six-week energy rule leaves nobody worse off', async () => {
     const planned: Rule = { ...energy, wait: '6 weeks' }
-    expect(await findWorseOff(energy, planned, [], false)).toBeNull()
-    expect(await findWorseOff(energy, planned, [], true)).toBeNull()
+    expect(await affected('opensLater', energy, planned)).toBeNull()
+    expect(await affected('closesSooner', energy, planned)).toBeNull()
+    expect(await affected('opensSooner', energy, planned)).not.toBeNull()
   })
 
   it('finds a person who loses out when a period gets shorter by a few days', async () => {
     const shorter: Rule = { ...energy, closes: [{ within: '360 days', of: ['reply'] }] }
-    const person = await findWorseOff(energy, shorter, [], true)
+    const person = await affected('closesSooner', energy, shorter)
     expect(addPeriod(person!.reply!, '360 days') < addPeriod(person!.reply!, '12 months')).toBe(
       true,
     )
+    expect(await affected('closesLater', energy, shorter)).toBeNull()
   })
 
-  it('refuses to compare when only one version has an opening date', async () => {
-    const anytime: Rule = { closes: energy.closes, clock: 'complaint' }
-    await expect(findWorseOff(energy, anytime, [], false)).rejects.toThrow('opening date')
-    await expect(findWorseOff(anytime, energy, [], false)).rejects.toThrow('opening date')
+  it('notices when an ordinary reply stops opening the route', async () => {
+    const anyReply: Rule = { ...energy, opensOn: 'reply' }
+    expect(await affected('opensLater', anyReply, energy)).not.toBeNull()
+    expect(await affected('opensSooner', energy, anyReply)).not.toBeNull()
   })
 
-  it('a month and 30 days are different periods, and 8 weeks and 56 days are the same', async () => {
-    const differ = async (a: string, b: string) => {
-      const q = new Question()
-      const start = q.day()
-      const [x, y] = [q.add(start, a), q.add(start, b)]
-      q.assume(anyOf([isBefore(x, y), isBefore(y, x)]))
-      return (await q.example({ start })) !== null
-    }
-    expect(await differ('1 month', '30 days')).toBe(true)
-    expect(await differ('8 weeks', '56 days')).toBe(false)
-    expect(await differ('12 months', '1 year')).toBe(false)
+  it('notices when only a written complaint starts the clock', async () => {
+    const anyComplaint: Rule = { ...insurance, clock: 'complaint' }
+    expect(await affected('opensLater', anyComplaint, insurance)).not.toBeNull()
+    expect(await affected('opensLater', insurance, anyComplaint)).toBeNull()
+  })
+
+  it('notices when a route that was always open gets a wait', async () => {
+    const anytime: Rule = { ...energy, wait: undefined, opensOn: undefined, closes: [] }
+    const dated: Rule = { ...energy, closes: [] }
+    expect(await affected('opensLater', anytime, dated)).not.toBeNull()
+    expect(await affected('opensSooner', anytime, dated)).toBeNull()
+    expect(await affected('opensSooner', dated, anytime)).not.toBeNull()
+  })
+
+  it('shows a new version on its first day, and never blames it for older complaints', async () => {
+    const newer: Rule = { ...energy, wait: '6 weeks', complaintsFrom: '2026-04-08' }
+    expect((await affected('opensSooner', energy, newer))!.complaint).toBe('2026-04-08')
+
+    // a month is only shorter than 30 days around february, and 2060 is the solver's last year
+    const older: Rule = { ...energy, wait: '30 days' }
+    const month: Rule = { ...energy, wait: '1 month' }
+    const lateMonth: Rule = { ...month, complaintsFrom: '2060-03-01' }
+    expect(await affected('opensSooner', older, month)).not.toBeNull()
+    expect(await affected('opensSooner', older, lateMonth)).toBeNull()
+  })
+  it('no rule in the packs differs from itself', async () => {
+    for (const { rule, holidays } of rules) expect(await sameRule(rule, rule, holidays)).toBe(true)
+  })
+
+  it('reads 8 weeks and 56 days as the same rule, and a month and 30 days as different', async () => {
+    const waiting = (wait: string): Rule => ({ ...energy, wait })
+    expect(await sameRule(waiting('8 weeks'), waiting('56 days'), [])).toBe(true)
+    expect(await sameRule(waiting('12 months'), waiting('1 year'), [])).toBe(true)
+    expect(await sameRule(waiting('1 month'), waiting('30 days'), [])).toBe(false)
   })
 })

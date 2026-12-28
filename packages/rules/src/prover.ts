@@ -1,5 +1,5 @@
 import { init, type Arith, type Bool as Formula } from 'z3-solver'
-import { periodPattern } from './dates.ts'
+import { addPeriod, periodPattern } from './dates.ts'
 import type { Rule } from './packs.ts'
 
 type Num = Arith<'rules'>
@@ -23,6 +23,7 @@ const { Int, Bool, If, And, Or, Not, Solver } = Context('rules')
 // every fourth year is a leap year in this range
 const firstYear = 2001
 const lastYear = 2060
+const longestCompanyPeriod = 120
 const monthLengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 const daysBefore = monthLengths.map((_, i) => monthLengths.slice(0, i).reduce((a, b) => a + b, 0))
 
@@ -66,9 +67,24 @@ export const isOn = (day: Day, date: string) => {
 export const anyOf = (conditions: Condition[]) => Or(Bool.val(false), ...conditions)
 export const not = (condition: Condition) => Not(condition)
 
+// 8 weeks is always 56 days, and 1 year is always 12 months
+const plainest = (period: string) =>
+  period
+    .replace(/^(\d+) weeks?$/, (_, n) => `${n * 7} days`)
+    .replace(/^(\d+) years?$/, (_, n) => `${n * 12} months`)
+const identical = (a: Day, b: Day) =>
+  a.year.eqIdentity(b.year) && a.month.eqIdentity(b.month) && a.day.eqIdentity(b.day)
+
 export class Question {
   readonly #solver = new Solver('QF_LIA')
   #names = 0
+  #ends: { start: Day; length: string; end: Day }[] = []
+  // the company's own period, which only the person can find out
+  readonly companyDays = Int.const('companyDays')
+
+  constructor() {
+    this.assume(this.companyDays.ge(1), this.companyDays.le(longestCompanyPeriod))
+  }
 
   assume(...conditions: Condition[]) {
     this.#solver.add(...conditions)
@@ -85,24 +101,32 @@ export class Question {
     return date
   }
 
+  // two rules often share a period, and solving it once is much quicker
   add(start: Day, period: string, holidays: string[] = []): Day {
-    const [, digits, unit] = period.match(periodPattern)!
-    const amount = Number(digits)
-    if (unit === 'day') return this.#addDays(start, amount, amount)
-    if (unit === 'week') return this.#addDays(start, amount * 7, amount * 7)
-    if (unit === 'business day') return this.#addBusinessDays(start, amount, holidays)
-
-    const months = unit === 'year' ? amount * 12 : amount
-    const wraps = count(start.month.add(months % 12).ge(12))
-    const year = start.year.add(Math.floor(months / 12)).add(wraps)
-    const month = start.month.add(months % 12).sub(wraps.mul(12))
-    const longest = monthLength({ year, month })
-    return { year, month, day: If(start.day.gt(longest), longest, start.day) }
+    const length = plainest(period)
+    const known = this.#ends.find((e) => e.length === length && identical(e.start, start))
+    if (known) return known.end
+    const end = this.#end(start, length, holidays)
+    this.#ends.push({ start, length, end })
+    return end
   }
 
-  // the company's own period, which only the person can find out
-  addUnknownWait(start: Day): Day {
-    return this.#addDays(start, 1, 120)
+  #end(start: Day, length: string, holidays: string[]): Day {
+    if (length === 'ask') {
+      const end = this.#addDays(start, 1, longestCompanyPeriod)
+      this.assume(serial(end).sub(serial(start)).eq(this.companyDays))
+      return end
+    }
+    const [, digits, unit] = length.match(periodPattern)!
+    const amount = Number(digits)
+    if (unit === 'day') return this.#addDays(start, amount, amount)
+    if (unit === 'business day') return this.#addBusinessDays(start, amount, holidays)
+
+    const wraps = count(start.month.add(amount % 12).ge(12))
+    const year = start.year.add(Math.floor(amount / 12)).add(wraps)
+    const month = start.month.add(amount % 12).sub(wraps.mul(12))
+    const longest = monthLength({ year, month })
+    return { year, month, day: If(start.day.gt(longest), longest, start.day) }
   }
 
   // the bounds on months say nothing new, but the solver is far slower without them
@@ -136,38 +160,50 @@ export class Question {
     return end
   }
 
-  // dates that fit everything assumed, or null when there can't be any
-  async example(days: Record<string, Day | undefined>): Promise<Record<string, string> | null> {
+  // values that fit everything assumed, or null when there can't be any
+  async example(
+    days: Record<string, Day | undefined>,
+    numbers: Record<string, Num> = {},
+  ): Promise<Record<string, string> | null> {
     const answer = await this.#solver.check()
     if (answer === 'unknown') throw new Error('The solver gave up, so this proves nothing.')
     if (answer === 'unsat') return null
     const model = this.#solver.model()
-    const read = (part: Num) => Number(model.eval(part, true).toString())
+    const read = (part: Num) => model.eval(part, true).toString()
     const dates = Object.entries(days).flatMap(([name, day]) => {
       if (!day) return []
-      const parts = { year: read(day.year), month: read(day.month) + 1, day: read(day.day) }
+      const parts = { year: +read(day.year), month: +read(day.month) + 1, day: +read(day.day) }
       return [[name, Temporal.PlainDate.from(parts, { overflow: 'reject' }).toString()]]
     })
-    return Object.fromEntries(dates)
+    const others = Object.entries(numbers).map(([name, number]) => [name, read(number)])
+    return Object.fromEntries([...dates, ...others])
   }
 }
+
+// no answer yet, an ordinary "no" from support, or the company's final response
+export const answers = ['none', 'reply', 'finalReply'] as const
+type Answer = (typeof answers)[number]
 
 interface UnknownCase {
   cause: Day
   complaint: Day
+  written: Day
   // an answer the person isn't happy with
   reply?: Day
+  finalReply?: Day
 }
 
-export function unknownCase(q: Question, replied: boolean): UnknownCase {
+export function unknownCase(q: Question, answer: Answer): UnknownCase {
   const cause = q.day()
   const complaint = q.day()
-  q.assume(not(isBefore(complaint, cause)))
-  if (!replied) return { cause, complaint }
+  const written = q.day()
+  q.assume(not(isBefore(complaint, cause)), not(isBefore(written, complaint)))
+  if (answer === 'none') return { cause, complaint, written }
 
   const reply = q.day()
-  q.assume(not(isBefore(reply, complaint)))
-  return { cause, complaint, reply }
+  q.assume(not(isBefore(reply, written)))
+  const finalReply = answer === 'finalReply' ? reply : undefined
+  return { cause, complaint, written, reply, finalReply }
 }
 
 const latest = (days: Day[]) =>
@@ -182,49 +218,99 @@ const latest = (days: Day[]) =>
 
 // the same steps as timing() in routes.ts, on dates nobody has picked yet
 export function solveRule(q: Question, rule: Rule, facts: UnknownCase, holidays: string[]) {
-  const { cause, complaint } = facts
-  const reply = rule.opensOn && facts.reply
-  let waitEnd: Day | undefined
-  if (rule.wait === 'ask') waitEnd = q.addUnknownWait(complaint)
-  else if (rule.wait) waitEnd = q.add(complaint, rule.wait, holidays)
-
+  const start = facts[rule.clock]
+  const reply = rule.opensOn && facts[rule.opensOn]
+  const waitEnd = rule.wait ? q.add(start, rule.wait, holidays) : undefined
   const opening = reply ?? waitEnd
-  const dates = { cause, reply, waitEnd, opening, lastContact: facts.reply ?? complaint }
+  const lastContact = facts.reply ?? facts.complaint
+  const dates = { cause: facts.cause, reply, waitEnd, opening, lastContact }
   const limits: Limit[] = rule.closes.flatMap(({ within, of, stoppedBy }) => {
     const from = of.map((name) => dates[name]).filter((day) => day !== undefined)
     if (from.length < of.length) return []
     const day = q.add(latest(from), within)
-    return [{ day, applies: stoppedBy ? isBefore(day, complaint) : Bool.val(true) }]
+    return [{ day, applies: stoppedBy ? isBefore(day, facts.complaint) : Bool.val(true) }]
   })
-  return { opening, limits }
+  return { opening, limits, anytime: !rule.wait && !rule.opensOn }
 }
 
 // someone who complained in time, but whose route shuts before it opens
-export async function findLockout(rule: Rule, holidays: string[], replied: boolean) {
+export async function findLockout(rule: Rule, holidays: string[], answer: Answer) {
   const q = new Question()
-  const facts = unknownCase(q, replied)
+  const facts = unknownCase(q, answer)
   const { opening, limits } = solveRule(q, rule, facts, holidays)
   if (!opening) return null
   q.assume(...limits.map(({ day }) => not(isBefore(day, facts.complaint))))
   q.assume(anyOf(limits.map(({ day, applies }) => And(applies, isBefore(day, opening)))))
-  return q.example({ ...facts, opening })
+  return q.example({ complaint: facts.complaint, opening })
 }
 
-// someone the new version of a rule makes wait longer, or gives less time to file
-export async function findWorseOff(older: Rule, newer: Rule, holidays: string[], replied: boolean) {
-  const q = new Question()
-  const facts = unknownCase(q, replied)
-  const was = solveRule(q, older, facts, holidays)
-  const now = solveRule(q, newer, facts, holidays)
-  // without a date a route is either always open or never opens, and null would look like a proof
-  if (!was.opening !== !now.opening) throw new Error('Only one rule has an opening date.')
-  const opensLater = was.opening && now.opening ? [isBefore(was.opening, now.opening)] : []
-  const closesSooner = now.limits.map((limit) =>
-    And(
-      limit.applies,
-      ...was.limits.map((old) => Or(Not(old.applies), isBefore(limit.day, old.day))),
+type Solved = ReturnType<typeof solveRule>
+
+function opensBefore(a: Solved, b: Solved) {
+  if (a.opening && b.opening) return isBefore(a.opening, b.opening)
+  // open to anyone, open from a date, or shut until a reply comes
+  const rank = ({ anytime, opening }: Solved) => (anytime ? 0 : opening ? 1 : 2)
+  return Bool.val(rank(a) < rank(b))
+}
+
+const closesBefore = (a: Solved, b: Solved) =>
+  anyOf(
+    a.limits.map((limit) =>
+      And(
+        limit.applies,
+        ...b.limits.map((other) => Or(Not(other.applies), isBefore(limit.day, other.day))),
+      ),
     ),
   )
-  q.assume(anyOf([...opensLater, ...closesSooner]))
-  return q.example({ ...facts })
+
+const effects = {
+  opensLater: (was: Solved, now: Solved) => opensBefore(was, now),
+  opensSooner: (was: Solved, now: Solved) => opensBefore(now, was),
+  closesSooner: (was: Solved, now: Solved) => closesBefore(now, was),
+  closesLater: (was: Solved, now: Solved) => closesBefore(was, now),
+}
+export type Effect = keyof typeof effects
+
+interface Situation {
+  holidays: string[]
+  answer: Answer
+}
+
+// someone a new version of a rule affects in one of these ways
+export async function findAffected(
+  wanted: Effect[],
+  older: Rule,
+  newer: Rule,
+  { holidays, answer }: Situation,
+) {
+  const start = newer.complaintsFrom
+  const ask = (guess: (facts: UnknownCase) => Condition[]) => {
+    const q = new Question()
+    const facts = unknownCase(q, answer)
+    const was = solveRule(q, older, facts, holidays)
+    const now = solveRule(q, newer, facts, holidays)
+    if (start) q.assume(not(isBefore(facts.complaint, fixed(start))))
+    q.assume(anyOf(wanted.map((effect) => effects[effect](was, now))), ...guess(facts))
+    return q.example({ ...facts }, { companyDays: q.companyDays })
+  }
+
+  // an ordinary case is quicker to find and easier to picture, but only the last one proves anything
+  const day = start ?? '2026-06-01'
+  const ordinary = ({ complaint, written, reply }: UnknownCase) => [
+    isOn(complaint, day),
+    isOn(written, day),
+    ...(reply ? [isOn(reply, addPeriod(day, '1 month'))] : []),
+  ]
+  return (
+    (await ask((facts) => [...ordinary(facts), isOn(facts.cause, day)])) ??
+    (await ask(ordinary)) ??
+    (await ask(() => []))
+  )
+}
+export async function sameRule(a: Rule, b: Rule, holidays: string[]) {
+  const all = Object.keys(effects) as Effect[]
+  for (const answer of answers) {
+    if (await findAffected(all, a, b, { holidays, answer })) return false
+  }
+  return true
 }

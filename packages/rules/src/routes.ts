@@ -68,7 +68,7 @@ export function factsFrom(contacts: Contact[], today: string) {
   }
 }
 
-function timing(rule: Rule, facts: Facts, holidays: string[]) {
+export function timing(rule: Rule, facts: Omit<Facts, 'country' | 'sector'>, holidays: string[]) {
   const start = facts[rule.clock]
   const wait = rule.wait === 'ask' ? facts.responseDays && `${facts.responseDays} days` : rule.wait
   const waitEnd = start && wait ? addPeriod(start, wait, holidays) : undefined
