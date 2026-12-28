@@ -1,6 +1,6 @@
 # Redress global: plan and architecture
 
-Written on 28 Dec 2026. The first milestone, the rule engine with packs for six regions, is built in `packages/rules`. Everything else here is planned. The live app still runs the code described in [PLAN.md](PLAN.md).
+Written on 28 Dec 2026. The rule engine, the packs for six regions and the first version of the prover are built in `packages/rules`. Everything else here is planned. The live app still runs the code described in [PLAN.md](PLAN.md).
 
 ## 1. What stops Redress from working outside India
 
@@ -18,21 +18,22 @@ It's the same problem with different names. A regulator or ombudsman exists, it 
 - In a September 2026 survey for Canada's banking ombudsman, 51% of adults said they wouldn't know what to do with an unresolved complaint about a financial service. Only 22% knew they could go to a free, independent ombudsman. [1]
 - The rules keep moving. In 2026 the UK cut its telecoms wait from 8 weeks to 6 [2] and agreed to do the same for energy without setting a date [3]. India's RBI brought in a new ombudsman scheme. The EU published new flight rules that apply from 23 October 2027 [4].
 
-The second point decides the design. A static guide goes out of date within months, so rules have to be data with dates and sources, and something has to watch those sources.
-
 Two kinds of product already exist. [Resolver](https://www.resolver.co.uk/service_types/resolver-complaints) walks people through complaints about UK businesses. AI agents like Pine contact the company for you. The research for this plan didn't find one that covers several countries and shows the rule, its source and the exact last day.
+
+So Redress makes three promises: the date is right, the reminder arrives, and nobody else reads your complaint. Section 5 is about keeping them.
 
 ## 3. What the global version does
 
-| Today                                      | Global version                                                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Five Indian sectors, one fixed ladder      | Pick your country, the company's country and the sector. You see every route open to you, including cross-border   |
-| You type each contact                      | Forward the company's email or upload a letter. Redress fills in the contact, and you confirm it before it's saved |
-| You open the app to see deadlines          | Email, push notification and a calendar feed that updates itself when a date moves                                 |
-| Rules checked by hand on 12 Dec 2026       | Source pages checked every week. A change becomes a proposed edit that a person reviews                            |
-| A printed case file with reference numbers | An evidence pack: the timeline, an index and the documents themselves in one PDF                                   |
-| Drafts in English                          | Drafts in the language the authority accepts, built from confirmed facts only                                      |
-| Nothing public except the home page        | A free guide page per country and sector, made from the same rules, so people find Redress by searching            |
+| Today                                      | Global version                                                                                                   |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Five Indian sectors, one fixed ladder      | Pick your country, the company's country and the sector. You see every route open to you, including cross-border |
+| Rules checked by hand on 12 Dec 2026       | Rules proved against every possible date, and official pages watched for changes                                 |
+| You open the app to see deadlines          | Email and push reminders that still go out when a machine dies                                                   |
+| The server can read every case             | Case files are encrypted on your device. The server stores them and can't open them                              |
+| Needs a connection                         | Works offline and syncs between your phone and laptop                                                            |
+| You type each contact                      | Pick a letter or email to have it read. You confirm the result before it's saved                                 |
+| A printed case file with reference numbers | An evidence pack: the timeline, an index and the documents themselves in one PDF                                 |
+| Nothing public except the home page        | A free guide page per country and sector, made from the same rules, so people find Redress by searching          |
 
 It still won't file for you, give legal advice or publish reviews of companies.
 
@@ -40,128 +41,184 @@ It still won't file for you, give legal advice or publish reviews of companies.
 
 These are in `packages/rules/packs`. Each number comes from the linked page, and `npm run check-sources -w @redress/rules` checks that the page still has it. It can't read PDFs, so the Indian e-commerce rule has to be checked by hand.
 
-| Region    | Route                                     | Opens                                                                         | Closes                                                     | Source                                                                                                                                                                           |
-| --------- | ----------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| UK        | Financial Ombudsman, banks and insurance  | Final response, or 8 weeks                                                    | 6 months from the final response, 6 years from the problem | [Financial Ombudsman](https://www.financial-ombudsman.org.uk/consumers/how-to-complain)                                                                                          |
-| UK        | Financial Ombudsman, payments             | Final response, or 15 business days                                           | same                                                       | [FCA](https://www.fca.org.uk/consumers/how-complain)                                                                                                                             |
-| UK        | Communications Ombudsman or CISAS         | Deadlock letter, or 6 weeks (8 weeks for complaints made before 8 April 2026) | 12 months from the letter                                  | [Communications Ombudsman](https://www.commsombudsman.org/faqs)                                                                                                                  |
-| UK        | Energy Ombudsman                          | Deadlock letter, or 8 weeks                                                   | 12 months from the letter                                  | [Energy Ombudsman](https://www.energyombudsman.org/faqs)                                                                                                                         |
-| UK        | AviationADR or CEDR                       | Final response, or 8 weeks                                                    | 12 months from the final response                          | [Civil Aviation Authority](https://www.caa.co.uk/air-passengers/travel-problems-and-rights/travel-complaints/alternative-dispute-resolution/)                                    |
-| EU        | Flight enforcement body                   | Airline's reply, or 2 months                                                  | "Reasonable" time, no fixed limit                          | [Your Europe](https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm)                                                                                    |
-| EU        | European Consumer Centre                  | Any time, if the seller is in another member country, Iceland or Norway       | None stated                                                | [European Commission](https://commission.europa.eu/topics/consumers/consumer-rights-and-complaints/resolve-your-consumer-complaint/european-consumer-centres-network-ecc-net_en) |
-| Canada    | OBSI, banks                               | Final response, or after 56 days                                              | 180 days from the final response                           | [OBSI](https://obsi.ca/en/how-we-work/faqs/)                                                                                                                                     |
-| Australia | AFCA                                      | Firm's response, or 30 days                                                   | 2 years from the response, 6 years from finding out        | [Law Handbook SA](https://www.lawhandbook.sa.gov.au/ch09s04.php)                                                                                                                 |
-| Australia | Telecommunications Ombudsman              | Any time, faster if you complain to the provider first                        | Not confirmed                                              | [TIO](https://www.tio.com.au/make-a-complaint)                                                                                                                                   |
-| US        | Consumer Financial Protection Bureau      | Any time                                                                      | None stated                                                | [CFPB](https://www.consumerfinance.gov/complaint/process/)                                                                                                                       |
-| India     | The five sector routes and the commission | Same as the live app                                                          | Same as the live app                                       | [PLAN.md](PLAN.md#5-escalation-rules)                                                                                                                                            |
+| Region    | Route                                     | Opens                                                                         | Closes                                                                                        | Source                                                                                                                                                                           |
+| --------- | ----------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UK        | Financial Ombudsman, banks and insurance  | Final response, or 8 weeks                                                    | 6 months from the final response. You must complain to the firm within 6 years of the problem | [Financial Ombudsman](https://www.financial-ombudsman.org.uk/consumers/complaints-can-help/expect/time-limits)                                                                   |
+| UK        | Financial Ombudsman, payments             | Final response, or 15 business days                                           | same                                                                                          | [FCA](https://www.fca.org.uk/consumers/how-complain)                                                                                                                             |
+| UK        | Communications Ombudsman or CISAS         | Deadlock letter, or 6 weeks (8 weeks for complaints made before 8 April 2026) | 12 months from the letter                                                                     | [Communications Ombudsman](https://www.commsombudsman.org/faqs)                                                                                                                  |
+| UK        | Energy Ombudsman                          | Deadlock letter, or 8 weeks                                                   | 12 months from the letter                                                                     | [Energy Ombudsman](https://www.energyombudsman.org/faqs)                                                                                                                         |
+| UK        | AviationADR or CEDR                       | Final response, or 8 weeks                                                    | 12 months from the final response                                                             | [Civil Aviation Authority](https://www.caa.co.uk/air-passengers/travel-problems-and-rights/travel-complaints/alternative-dispute-resolution/)                                    |
+| EU        | Flight enforcement body                   | Airline's reply, or 2 months                                                  | "Reasonable" time, no fixed limit                                                             | [Your Europe](https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm)                                                                                    |
+| EU        | European Consumer Centre                  | Any time, if the seller is in another member country, Iceland or Norway       | None stated                                                                                   | [European Commission](https://commission.europa.eu/topics/consumers/consumer-rights-and-complaints/resolve-your-consumer-complaint/european-consumer-centres-network-ecc-net_en) |
+| Canada    | OBSI, banks                               | Final response, or after 56 days                                              | 180 days from the final response                                                              | [OBSI](https://obsi.ca/en/how-we-work/faqs/)                                                                                                                                     |
+| Australia | AFCA                                      | Firm's response, or 30 days                                                   | 2 years from the response or 6 years from finding out, whichever is first                     | [Law Handbook SA](https://www.lawhandbook.sa.gov.au/ch09s04.php)                                                                                                                 |
+| Australia | Telecommunications Ombudsman              | Any time, faster if you complain to the provider first                        | Not confirmed                                                                                 | [TIO](https://www.tio.com.au/make-a-complaint)                                                                                                                                   |
+| US        | Consumer Financial Protection Bureau      | Any time                                                                      | None stated                                                                                   | [CFPB](https://www.consumerfinance.gov/complaint/process/)                                                                                                                       |
+| India     | The five sector routes and the commission | Same as the live app                                                          | Same as the live app                                                                          | [PLAN.md](PLAN.md#5-escalation-rules)                                                                                                                                            |
 
 Next in line, once each has an official source that can be read: US airlines and phone companies, UK small claims, Singapore, Ireland, New Zealand and the UAE.
 
-Card chargebacks are worth adding early because they work in every country. Visa's UK page says you usually have up to 120 days from the purchase, but your bank sets the actual limit [5]. It'll be a reminder to call the bank, not a deadline.
+## 5. The three hard parts
 
-## 5. Technology
+Most of an app like this is forms and lists, and that side stays ordinary on purpose. The difficult work goes where a mistake costs someone their case.
 
-Each choice had to pass three tests. Does the product need it? Do employers ask for it? Can I explain it in an interview? In Stack Overflow's 2026 survey, PostgreSQL was used by 57.9% of respondents against 19.0% for MongoDB, Python by 58.0% and TypeScript by 43.8% [6].
+### 5.1 Proving the rules right
 
-| Part            | Choice                                              | Why this one                                                                                                                                                                              | Turned down                                                                                                                                                                  |
-| --------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main language   | TypeScript 7, strict                                | One language and one set of types from the database to the browser. The React code moves over a file at a time                                                                            | Go and Rust. Both are good, but they'd mean rewriting working code, and Windows Smart App Control on my machine can block the unsigned programs they compile to              |
-| Second language | Python 3.12 with FastAPI, for documents and AI only | The best libraries for email, PDF and model evaluation are in Python, and that work has its own scaling and its own failures                                                              | Doing it in TypeScript. It would work, with weaker tools for the evaluation part                                                                                             |
-| Web             | Next.js 16 with React 19                            | The guide pages have to be rendered on the server so search engines can read them. The signed-in app keeps the current design                                                             | Staying on Vite only. Fine for the app, wrong for public pages in several languages                                                                                          |
-| API             | Fastify 5, Zod schemas, OpenAPI                     | Close to the Express code I have. The same schema validates a request, types it and documents it                                                                                          | NestJS. It's common in job ads, but its decorators need a build step and its structure is meant for bigger teams. If the jobs I want ask for it, only the HTTP layer changes |
-| Database        | PostgreSQL with Drizzle                             | Cases, contacts, documents, deadlines and reminders point at each other, and "every deadline due tomorrow" is one indexed query. Row-level security keeps users apart inside the database | MongoDB. It suited one document per case. It doesn't suit reminders and documents that change on their own                                                                   |
-| Background jobs | pg-boss, a queue inside PostgreSQL                  | A contact and the job it causes are saved in one transaction, so neither can exist without the other                                                                                      | Kafka and Redis queues. Another server to run, for a load PostgreSQL can carry                                                                                               |
-| Sign-in         | Better Auth with passkeys and email links           | No passwords to store or leak, and the data stays in my database                                                                                                                          | Keeping my own JWT code. It was right for one form, but passkeys, account recovery and signing out other devices aren't worth writing by hand                                |
-| Files           | S3 or any S3-compatible store                       | Uploads go straight from the browser with a short-lived link                                                                                                                              | Files in the database                                                                                                                                                        |
-| Infrastructure  | Docker, Terraform, AWS (ECS Fargate, RDS, S3, SES)  | The same image runs everywhere, and a second region is the same Terraform module with other values                                                                                        | Kubernetes. Three small containers don't need it                                                                                                                             |
-| Watching it     | OpenTelemetry to Grafana Cloud                      | One trace follows an email from upload through both languages to the saved contact                                                                                                        | Log files only                                                                                                                                                               |
-| Tests           | Vitest, fast-check, Playwright, k6, pytest          | See section 12                                                                                                                                                                            |                                                                                                                                                                              |
+A test checks the dates someone thought of. A solver checks all of them. `packages/rules/src/prover.ts` turns a rule into equations over unknown dates, with real calendar arithmetic: month ends, leap years, weekends and bank holidays. Then it asks the Z3 theorem prover for a case that breaks a promise. Z3 either gives one, with dates, or proves that there isn't one between 2001 and 2060.
 
-## 6. Architecture
+It found a real mistake on its first run. The UK bank rule said the route closes 6 years after the problem. The solver came back with a person who had complained to the bank in time, and whose route had closed while the bank was still using its 8 weeks. The ombudsman's page says the 6 years are for complaining to the business [5], and a published decision says a complaint made in time counts if there's a record of it [6]. The rule is fixed. A test now proves that nobody who complains in time gets shut out, in any pack except Australia's. There the 6 years seem to run until the ombudsman has the complaint, so the note tells people not to wait.
 
-It's one product with one database and three containers. The API and the worker are the same code started two ways.
+The prover also compares two versions of a rule. It has already proved that the UK's planned cut from 8 weeks to 6 for energy leaves nobody waiting longer or with less time to file.
+
+Still to build:
+
+- When an official page changes, an AI model drafts the new rule. The solver compares it with the current one and lists the people it affects, with dates, such as "complained on 7 April, waits 8 weeks" and "complained on 8 April, waits 6". A person approves the change from those examples and the source page.
+- A benchmark of real past changes with known answers. It measures how often the draft is right, and how many of the wrong ones the solver catches.
+
+AWS checks its access policies this way with a language called Cedar [7]. For law, the closest work is Catala, a programming language from Inria [8], and a 2026 paper that compares several AI-written versions of the same law with a solver to find edge cases [9].
+
+### 5.2 Reminders that survive a dead machine
+
+A reminder that never arrives is the worst failure this product can have. The hard case is a crash halfway through: the email has gone out, but the machine died before it wrote that down.
+
+A small throwaway simulator ran three designs with crashes at random points, 200,000 reminders each:
+
+| Design                                          | Never sent | Sent twice |
+| ----------------------------------------------- | ---------- | ---------- |
+| Mark it as sent, then send it                   | 19,517     | 0          |
+| Send it, then mark it as sent                   | 0          | 19,601     |
+| Send it with a key the email provider remembers | 0          | 0          |
+
+The third one is the design, with a limit the simulator didn't have: providers forget the key, after 24 hours at Resend [10]. So the real promise is that a reminder is never lost, and could arrive twice only after an outage longer than that.
+
+That covers one machine restarting. To survive losing one for good, the service runs on three, in different data centres, and they agree on every change through the Raft consensus algorithm. Any one of them can die and nothing is lost. It's written in Rust, because it has to run for months in little memory without pausing.
+
+Consensus code is easy to get nearly right, so the testing matters more than the code. Time, network and disk are all replaced by simulated ones driven by a single random seed. A run can drop messages, split the network, stop a disk and jump the clock, and a failing seed replays exactly the same way every time. FoundationDB and TigerBeetle are tested like this, and S2 has written up how to do it in Rust [11]. After every step the simulator checks that no reminder is lost, that no two machines disagree about a saved one, and that a due reminder goes out once most of the machines can talk to each other.
+
+A company would use an existing library such as openraft, and one PostgreSQL database would carry this load for years. I want to write it to understand how it works. The service has a small interface, so the live app can use a simple version until this one has earned its place.
+
+### 5.3 Case files the server can't read
+
+A case file holds bank letters, medical claims and account numbers, so the server shouldn't be able to read it.
+
+Each case is encrypted on the person's device. The server keeps encrypted changes and files, and passes them between that person's devices. Phone and laptop can both be offline, both add a contact, and both end up with the same case, because the file is a CRDT, a data structure that merges edits without a server deciding who wins.
+
+A small trial used Automerge and Web Crypto, the encryption built into browsers. Two offline copies merged with both contacts kept, the company's name didn't appear anywhere in what the server stored, another key couldn't open it, and one changed byte was noticed.
+
+The hard part is the keys:
+
+- A new device has to get the key without the server seeing it. Passkeys can do this through an extension called PRF, but support still varies by browser and system [12]. So everyone also gets a recovery code.
+- Losing every device and the code means losing the file. The app has to say this plainly before the first case is saved.
+- Sharing a case with a relative or an advice charity means locking the case key for their device. Taking access back means a new key from then on, and they keep what they've already seen.
+- The server can't search cases, fix a broken one or work out a date. The rule engine runs on the device instead, which it already can, since it needs no database or network.
+
+The reminder service gets a date, a route and where to send the message. It knows the route so people can be told when that rule changes. It never gets the company, the amount or what happened.
+
+## 6. Technology
+
+Each choice had to pass three tests. Does the product need it? Do employers ask for it? Can I explain it in an interview? The Raft service is the one exception to the first test, and section 5.2 says why.
+
+| Part                    | Choice                                              | Why this one                                                                                                                                               | Turned down                                                                                            |
+| ----------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| App, API, rules         | TypeScript 7, strict                                | One set of types from the rules to the screen, and the same engine runs on the device and in tests                                                         | Rust compiled for the browser. Date rules don't need the speed                                         |
+| Proofs                  | Z3                                                  | It handles whole-number arithmetic well, returns real examples, and runs in Node with nothing to install                                                   | Lean. It can prove more, but a person writes the proofs, and nobody would do that for each rule change |
+| Reminder service        | Rust with Tokio, tested with Turmoil and Stateright | No pauses, small memory, and the best tools for simulating a network. Stateright tries every order of events in small cases, Turmoil runs long random ones | Go. Simpler, with weaker support for this kind of testing                                              |
+| Sync and encryption     | Automerge and the browser's Web Crypto              | Merging is solved and well tested there, and no encryption code is written by hand                                                                         | A server that merges edits. It would have to read them                                                 |
+| AI and its measurements | Python 3.12 with FastAPI                            | The best libraries for PDFs, email and evaluation are in Python                                                                                            | Doing it in TypeScript, with weaker tools for evaluation                                               |
+| Web                     | Next.js 16 with React 19                            | Guide pages are rendered on the server for search engines. The app itself runs on the device                                                               | Vite only. Fine for the app, wrong for public pages in several languages                               |
+| API                     | Fastify 5, Zod, OpenAPI                             | Close to the Express code I have, and one schema validates, types and documents a request                                                                  | NestJS. Common in job ads, but built for bigger teams                                                  |
+| Database                | PostgreSQL with Drizzle                             | Accounts, devices, shares and encrypted changes point at each other. Row-level security keeps people apart inside the database                             | MongoDB. It suited one document per case, and the server no longer has that document                   |
+| Sign-in                 | Better Auth with passkeys                           | No passwords to leak, and passkeys carry the encryption key where the device supports it                                                                   | My own JWT code. Passkeys and signing out other devices aren't worth writing by hand                   |
+| Infrastructure          | Docker, Terraform, AWS, OpenTelemetry               | The same setup can be built from nothing in a second region, and one trace crosses three languages                                                         | Kubernetes. A few small programs don't need it                                                         |
+
+In Stack Overflow's 2026 survey, PostgreSQL was used by 57.9% of respondents against 19.0% for MongoDB, Python by 58.0% and TypeScript by 43.8% [13].
+
+Windows Smart App Control blocks freshly compiled programs on my machine, so the Rust work happens in GitHub Codespaces, which gives 120 free core hours a month [14], or in WSL if I set it up.
+
+## 7. Architecture
 
 ```mermaid
 flowchart TB
-  person([Person: browser or phone])
-  assistant([AI assistant])
-  mail([Forwarded email])
-
-  subgraph region[One region]
-    web[web: Next.js<br/>guide pages and the app]
-    api[api: Fastify<br/>cases, routes, documents, accounts]
-    worker[worker: same code as api<br/>reminders, exports, rule watch]
-    docs[documents: Python, FastAPI<br/>reads emails and letters]
-    db[(PostgreSQL<br/>data, row security, job queue)]
-    files[(S3<br/>documents, exports)]
+  subgraph device[Person's device]
+    app[app: React<br/>cases, drafts, evidence pack]
+    engine[[packages/rules<br/>engine and country packs]]
+    local[(encrypted case files)]
   end
 
-  rules[[packages/rules<br/>engine and country packs]]
+  subgraph region[One region]
+    web[web: Next.js<br/>guide pages]
+    api[api: Fastify<br/>accounts, devices, sync, shares]
+    db[(PostgreSQL<br/>encrypted changes)]
+    files[(S3<br/>encrypted files)]
+    docs[documents: Python<br/>reads one letter, keeps nothing]
+    subgraph raft[reminders: Rust]
+      r1[node 1]
+      r2[node 2]
+      r3[node 3]
+    end
+  end
+
   llm[Hosted AI model]
   send[Email and push]
-  sources[Regulator websites]
 
-  person --> web --> api
-  assistant -->|MCP, public rules only| api
-  mail --> files
+  app --- engine
+  app --- local
+  app -->|encrypted changes| api
+  app -->|encrypted files| files
+  app -->|a letter the person picked| docs
+  app -->|date and route| r1
   api --> db
-  api --> files
-  worker --> db
-  worker --> send
-  worker --> docs
-  docs --> files
   docs --> llm
-  worker -->|weekly check| sources
-  api -.uses.-> rules
-  worker -.uses.-> rules
-  web -.uses.-> rules
+  r1 <--> r2
+  r2 <--> r3
+  r1 <--> r3
+  r1 --> send
+  web -.uses.-> engine
 ```
 
-What happens when a company's email comes in:
+How a change in the law reaches people:
 
 ```mermaid
 sequenceDiagram
-  actor P as Person
-  participant A as api
-  participant Q as PostgreSQL
-  participant W as worker
-  participant D as documents
+  participant S as Official page
+  participant C as Weekly check
   participant M as AI model
-  P->>A: upload or forward the email
-  A->>Q: save the document and a job, one transaction
-  W->>Q: take the job
-  W->>D: read this document
-  D->>M: extract sender, date, reference, promise, outcome
-  M-->>D: fields, each with the sentence it came from
-  D->>D: drop any field whose sentence isn't in the email
-  D-->>W: proposed contact
-  W->>Q: save it as a proposal
-  P->>A: confirm or correct it
-  A->>Q: save the contact, work out the routes again, move the reminders
+  participant Z as Prover
+  participant H as Reviewer
+  participant R as reminders
+  participant P as Person
+  C->>S: is the wording still there?
+  S-->>C: no, it changed
+  C->>M: old rule and new page
+  M-->>C: draft rule, with the sentences it came from
+  C->>Z: compare the old and new rule
+  Z-->>C: who waits longer, who loses time, with dates
+  C->>H: pull request with the page, the draft and the examples
+  H->>R: merged, this route changed
+  R->>P: a rule in one of your cases changed
+  P->>R: the device works out new dates and sends them
 ```
 
 The repository becomes:
 
 ```
 apps/
-  web/            Next.js: guide pages and the signed-in app
-  api/            Fastify, with one folder per module
-                  accounts, cases, documents, reminders, rules
-                  server.ts and worker.ts are the two ways to start it
+  web/            Next.js: guide pages, and the app that runs on the device
+  api/            Fastify: accounts, devices, sync, shares
 services/
-  documents/      Python: extraction and its evaluations
+  reminders/      Rust: Raft, timers, the simulator
+  documents/      Python: reading letters, drafting rules, benchmarks
 packages/
-  rules/          engine, country packs, source check. Built
+  rules/          engine, country packs, prover, source check. Built
+  casefile/       Automerge document, encryption, sharing
   contracts/      Zod schemas shared by web and api
 infra/            Terraform
 docs/
 ```
 
-A module only uses another module through its exported functions, and a lint rule enforces it. If one ever has to become its own service, the cut is already there.
+Each account has a home region, and its encrypted files and reminders stay there. A region is a full copy of the setup. The first one is in the EU, because GDPR has strict rules on moving data out. India comes when there are enough users there.
 
-Going multi-region: each user has a home region, and their cases, documents and reminders stay in it. A region is a full copy of the stack with no data shared between copies. Only the guide pages and rule packs are the same everywhere. The first region is in the EU, because GDPR has strict rules on moving data out. India comes when there are enough users there.
-
-## 7. Rule packs
+## 8. Rule packs
 
 A country is one YAML file. This is the UK telecoms rule, with both versions of the wait:
 
@@ -183,176 +240,171 @@ A country is one YAML file. This is the UK telecoms rule, with both versions of 
     checkedOn: 2026-12-28
 ```
 
-The engine takes the facts of a case and a date, and gives back every route with its state, opening day, last day and the facts it still needs. It has no database, no network and no clock of its own.
+The engine takes the facts of a case and a date, and gives back every route with its state, opening day, last day and the facts it still needs.
 
 The decisions in it that matter most:
 
 - An ordinary "no" from customer support doesn't open a UK ombudsman early. Only a final response or deadlock letter does. If Redress got this wrong, people would file too soon and be turned away.
-- When two official pages disagree, the pack uses the later opening date. The Financial Ombudsman says 15 days for payments and the FCA says 15 business days, so it's 15 business days. A few days late does no harm, and a few days early gets you rejected.
-- When two limits apply, the earlier one wins.
+- When two official pages disagree, the pack uses the later opening date. The Financial Ombudsman says 15 days for payments and the FCA says 15 business days, so it's 15 business days.
+- When two limits apply, the earlier one wins. A limit can also be stopped by complaining to the company in time.
 - If the company sends more emails after its final response, the filing window still runs from the first one.
 
-Changing a rule is a pull request on the YAML file. The tests run, a person reads the source, and it's merged. Someone who knows consumer law but doesn't code can do that.
+Changing a rule is a pull request on the YAML file. Someone who knows consumer law but doesn't code can do that.
 
-The weekly rule watch has two steps. A plain script checks that each page still contains the phrases in `mentions`. Only when one is missing does the AI model read the page and draft a new version of the rule, as a pull request with the old and new wording. It never merges anything.
+## 9. Where AI is used, and where it isn't
 
-## 8. Where AI is used, and where it isn't
+| Job                                           | Who does it                                              |
+| --------------------------------------------- | -------------------------------------------------------- |
+| Working out a date or whether a route is open | The rule engine. Never the model                         |
+| Drafting a rule when a page changes           | The model drafts, the prover compares, a person approves |
+| Reading an email or a letter                  | The model proposes, the person confirms                  |
+| Drafting the complaint                        | A template on the device, filled with confirmed facts    |
 
-| Job                                                | Who does it                                                            |
-| -------------------------------------------------- | ---------------------------------------------------------------------- |
-| Working out a date or whether a route is open      | The rule engine. Never the model                                       |
-| Reading an email or a letter                       | The model proposes, the person confirms                                |
-| Drafting the complaint                             | A template with the confirmed facts, and the model smooths the wording |
-| Suggesting a sector from "my flight was cancelled" | The model picks from a fixed list                                      |
-| Noticing a rule changed                            | A script first, then the model drafts, then a person approves          |
+Reading a letter means sending it out, which breaks the promise in 5.3 for that one document. So it's off by default, the app asks each time, card and account numbers are masked on the device first, and nothing is stored. Someone who says no can still type the contact in.
 
-Rules for the model:
+- Every field comes with the sentence it was taken from. Code checks that the sentence is in the document, and drops the field if it isn't.
+- A letter can contain text written to trick a model. The model has no tools, sees one document, and its output has to fit a fixed schema. The worst a bad letter can do is propose a wrong contact, which the person sees before saving.
+- People are told when they're reading AI-written text. The EU AI Act's transparency duties have applied since 2 August 2026 [15].
 
-- Every extracted field comes with the sentence it was taken from. Code checks that the sentence is in the document, and drops the field if it isn't.
-- An email can contain text written to trick a model. The extraction call has no tools and no access to other cases, and its output has to fit a fixed schema. The worst a bad email can do is propose a wrong contact, which the person sees before saving.
-- Card, account and national ID numbers are masked before anything is sent out.
-- People are told when they're reading AI-written text. The EU AI Act's transparency duties have applied since 2 August 2026 [7].
+It's measured before it ships, on made-up letters in several languages with the right answers written by hand. CI fails if accuracy drops, or if one invented date gets through.
 
-It's measured before it ships. There's a set of made-up emails and letters in several languages with the right answers written by hand. CI fails if accuracy per field drops, or if even one invented date gets through. Real users' documents never go into that set.
+A typical email is about 3,000 tokens in and 500 out. At list prices on 28 Dec 2026, that's about $0.0006 on a small hosted model and $0.011 on a mid-size one. Each account gets a monthly limit.
 
-Cost: a typical email is about 3,000 tokens in and 500 out. At list prices on 28 Dec 2026, that's about $0.0006 on a small hosted model and $0.011 on a mid-size one. The model sits behind one function, so changing the provider changes one file. Each account gets a monthly limit.
-
-## 9. Data
+## 10. What the server stores
 
 ```mermaid
 erDiagram
-  USER ||--o{ CASE : owns
-  CASE ||--o{ CONTACT : has
-  CASE ||--o{ DOCUMENT : has
-  CASE ||--o{ FILING : "sent to a route"
-  CASE ||--o{ DEADLINE : "worked out"
-  DOCUMENT ||--o| PROPOSAL : "read into"
-  PROPOSAL |o--o| CONTACT : "confirmed as"
-  DEADLINE ||--o{ REMINDER : sends
-  CASE {
+  USER ||--o{ DEVICE : signs_in_with
+  USER ||--o{ CASEFILE : owns
+  CASEFILE ||--o{ CHANGE : "made of"
+  CASEFILE ||--o{ FILE : has
+  CASEFILE ||--o{ SHARE : "opened by"
+  DEVICE ||--o{ SHARE : "holds a key for"
+  DEVICE {
     uuid id
-    uuid user_id
-    char country
-    char company_country
-    text sector
-    bigint amount_minor
-    char currency
-    date cause_date
+    bytes public_key
   }
-  DEADLINE {
-    text route_id
-    date opens
-    date closes
-    text rules_version
+  CHANGE {
+    uuid casefile_id
+    int position
+    bytes encrypted
+  }
+  SHARE {
+    uuid casefile_id
+    uuid device_id
+    bytes locked_key
   }
 ```
 
-- `DEADLINE` rows are a stored copy of the engine's answer, so the reminder job is one indexed query. Every new contact replaces them in the same transaction. When a pack changes, a job goes through the open cases again and tells the person if their date moved.
-- `rules_version` records which pack gave the answer, so an old date can always be explained.
-- Money is a whole number of the smallest unit plus a currency code. The dashboard shows one total per currency and never adds rupees to euros.
-- A legal date is a plain date with no time or zone. Reminders are sent in the morning of the person's own time zone.
-- Row-level security on every table with user data. The API sets the user's id at the start of each transaction, and PostgreSQL hides everyone else's rows. A small trial with an embedded PostgreSQL showed this works: a query with no user filter returned only the signed-in user's cases, and inserting a case for someone else was refused.
+- The reminder service has its own storage: an id, a route, a date, a time zone and an address to send to.
+- A legal date is a plain date with no time or zone. Reminders go out in the morning of the person's own time zone.
+- Money is a whole number of the smallest unit plus a currency code. The case desk shows one total per currency and never adds rupees to euros.
+- Row-level security is on for every table with user data. In a small trial with an embedded PostgreSQL, a query with no user filter returned only the signed-in user's rows, and inserting one for someone else was refused.
 
-Moving from MongoDB: a script copies users and cases, then compares the counts and the engine's answer for each case on both sides. The live site stays on MongoDB until they match.
+Moving from MongoDB: the server can't encrypt old cases with a key it must not have. So the device does it the next time each person signs in, checks that the engine gives the same dates before and after, and only then deletes the old copy.
 
-## 10. Security and privacy
+## 11. Security and privacy
 
-| Risk                             | What stops it                                                                                 |
-| -------------------------------- | --------------------------------------------------------------------------------------------- |
-| Seeing someone else's case       | Row-level security, plus the existing test with two real accounts                             |
-| Stolen password                  | Passkeys and email links, so there isn't one                                                  |
-| Harmful upload                   | File type and size limits, a malware scan before anyone can open it, and no public file links |
-| Email written to trick the model | Section 8                                                                                     |
-| Someone running up the AI bill   | A limit per account and a daily limit for the whole service                                   |
-| Personal data in logs            | Logs carry ids only, and a test checks that a case title never shows up in one                |
-| A leaked cloud key               | GitHub Actions signs in to AWS with short-lived tokens, so there are no stored keys           |
+| Risk                                | What stops it                                                                                                                      |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| The whole database leaks            | Case files are encrypted with keys the server never had. Email addresses, routes and dates would still be exposed                  |
+| Seeing someone else's case          | The key, then row-level security, plus a test with two real accounts                                                               |
+| The server sends a harmful app      | The real weak point of encryption in a browser. A strict content policy and no third-party scripts reduce it. They don't remove it |
+| Stolen password                     | Passkeys, so there isn't one                                                                                                       |
+| A letter written to trick the model | Section 9                                                                                                                          |
+| Personal data in logs               | Logs carry ids only                                                                                                                |
+| A leaked cloud key                  | GitHub Actions signs in to AWS with short-lived tokens, so there are no stored keys                                                |
 
-People can download everything and delete everything, and deletion covers files and backups within a stated time. The main duties of India's data protection rules start in May 2027 [8], and GDPR applies from the first EU user. Before real people outside India use it, a lawyer has to read the privacy notice and the "not legal advice" wording.
+The encryption design needs a review by someone who does this for a living before real people rely on it. A lawyer has to read the privacy notice and the "not legal advice" wording. The main duties of India's data protection rules start in May 2027 [16], and GDPR applies from the first EU user.
 
-## 11. Running it, and what it costs
+## 12. Running it, and what it costs
 
-| Stage                         | Where                                                                              | Cost per month                      |
-| ----------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------- |
-| Now, up to milestone 6        | Render free plan, a free PostgreSQL such as Neon, free Grafana Cloud               | $0, with the cold starts it has now |
-| Milestone 7, AWS in Frankfurt | 3 small ARM containers, a load balancer, the smallest RDS PostgreSQL, 5 public IPs | about $79                           |
-| The same in Mumbai            | same                                                                               | about $70                           |
+| Stage                | Where                                                                              | Cost per month                          |
+| -------------------- | ---------------------------------------------------------------------------------- | --------------------------------------- |
+| Up to milestone 7    | Render free plan, a free PostgreSQL such as Neon, one reminder node                | $0 while the free plans cover it        |
+| Milestone 8, on AWS  | 3 small ARM containers, a load balancer, the smallest RDS PostgreSQL, 5 public IPs | about $79 in Frankfurt or $70 in Mumbai |
+| Three reminder nodes | The smallest ARM virtual machines, one per data centre                             | not priced yet                          |
 
-The AWS figures are from its public price lists on 28 Dec 2026, running all month, before tax, traffic and email. New AWS accounts can get up to $200 in credits for 6 months [9], which is about two and a half months of this. So the plan is to bring it up with Terraform, run the load test, record the results and take it down again unless people are using it. A billing alarm goes in before anything else.
+A free plan that sleeps can't send reminders on time, so a scheduled job has to wake the service each morning until it moves.
 
-Targets to measure against, once there's traffic: 99.5% of requests succeed, the case page loads in under 500 ms for 95% of requests, and every reminder goes out on its day. A missed reminder is the worst failure this product can have, so a separate daily check compares the deadlines due with the reminders sent and alerts me on any difference.
+The AWS figures are from its public price lists on 28 Dec 2026, before tax, traffic and email. New accounts can get up to $200 in credits for 6 months [17]. The plan is to bring it up with Terraform, run the failure and load tests, record the results and take it down unless people are using it. A billing alarm goes in first.
 
-## 12. Testing
+## 13. Testing
 
-| What                       | How                                                                                                                                                   |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rule engine                | Dates worked out by hand for each country. Built                                                                                                      |
-| New engine against the old | 5,000 random Indian cases through both engines on every run, with every date compared. Built                                                          |
-| Sources                    | A script that checks each official page still has the numbers. Built                                                                                  |
-| API                        | Real PostgreSQL in CI, embedded PostgreSQL on my machine, because Docker needs WSL and that isn't set up there                                        |
-| Web and API agreeing       | Both import the same schemas, and CI fails if the OpenAPI file changes without being committed                                                        |
-| Whole journeys             | Playwright: a delayed flight in Spain, a UK bank complaint over Christmas, an Indian insurance claim. Includes keyboard use and an accessibility scan |
-| AI reading                 | The evaluation set from section 8                                                                                                                     |
-| Load                       | k6 with 200 people at once, and 100,000 reminders due on one morning                                                                                  |
+| What                       | How                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Rule engine                | Dates worked out by hand for each country. Built                                                                          |
+| New engine against the old | 5,000 random Indian cases through both on every run. Built                                                                |
+| Every possible date        | The proofs in 5.1. Built                                                                                                  |
+| The prover itself          | 150 random cases on every run, where its dates have to match the engine's. Built                                          |
+| Sources                    | A script that checks each official page still has the numbers. Built                                                      |
+| Reminder service           | The simulator, thousands of seeds on every pull request and more overnight. A failing seed becomes a permanent test       |
+| Sync                       | Random edits on several devices in random order, which must all end with the same case                                    |
+| Encryption                 | A test that searches everything the server stores for the text of a case                                                  |
+| AI                         | The benchmark for rule drafts and the letters in section 9                                                                |
+| Whole journeys             | Playwright: a delayed flight in Spain, a UK bank complaint over Christmas, an Indian insurance claim, one of them offline |
 
-## 13. Milestones
+The proofs have limits. They cover 2001 to 2060, they use one reading of each rule, and the random comparison with the engine is a check and not a proof.
 
-Each one is a pull request or a few, ends in a release, and leaves the live site working. They're in the order of what helps users soonest.
+## 14. Milestones
 
-| #   | Milestone                  | Done when                                                                                                                | Needs         |
-| --- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| G0  | Rule engine and packs      | Six regions, matches the live engine for India, sources checked. Done                                                    |               |
-| G1  | Global in the live app     | You can open a UK or Canadian case on today's site, in its own currency, and see its routes as a list                    | G0            |
-| G2  | PostgreSQL and the new API | Data moved and compared, row-level security on, Express and MongoDB retired                                              | G1            |
-| G3  | Next.js                    | Guide pages for all six regions, passkeys, Hindi as the second language                                                  | G2            |
-| G4  | Reminders                  | Email, push and calendar feed, with the daily check for missed ones                                                      | G2            |
-| G5  | Documents                  | Upload or forward an email, confirm the contact, export the evidence pack. Evaluation set running in CI                  | G2            |
-| G6  | Rule watch                 | A changed page becomes a pull request by itself. Rules are open to AI assistants through a read-only MCP server          | G5            |
-| G7  | AWS                        | Terraform builds everything from nothing, traces cross both languages, load test results are in the README               | G4, G5        |
-| G8  | More reach                 | Ten countries, five languages, and anonymous figures such as how long a sector takes to pay, shown only for large groups | G3, and users |
+Each one ends in a release and leaves the live site working.
 
-If time runs short, G1, G2, G4 and G5 make the strongest version. G3 can wait until the content is worth finding, and G7 can be one weekend of AWS credits.
+| #   | Milestone              | Done when                                                                                                                                 | Needs |
+| --- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 0   | Engine and packs       | Six regions, matches the live engine for India. Done                                                                                      |       |
+| 1   | Prover                 | Every pack proved free of lockouts or listed with a warning. Two versions of a rule can be compared. Done                                 | 0     |
+| 2   | Global in the live app | You can open a UK or Canadian case on today's site, in its own currency, and see its routes                                               | 0     |
+| 3   | Rule drafting          | The April 2026 UK telecoms change is drafted from the page, compared by the prover and opened as a pull request. The benchmark runs in CI | 1     |
+| 4   | Reminders, one node    | The Rust service sends the live app's reminders. The simulator crashes it at every step and loses nothing                                 | 2     |
+| 5   | Reminders, three nodes | Raft passes a million simulated runs. With three real processes in CI, killing any one while reminders are due loses none                 | 4     |
+| 6   | Encrypted case files   | Two devices, offline edits, recovery code, sharing. Old cases moved. Someone from outside has reviewed the design                         | 2     |
+| 7   | Guide pages, letters   | Public pages for all six regions, Hindi as the second language, reading a letter with consent                                             | 3, 6  |
+| 8   | AWS                    | Terraform builds everything from nothing. The load and failure results are in the README                                                  | 5, 6  |
 
-## 14. What each part shows, and the question it brings
+Milestones 3, 4 and 6 don't depend on each other, so any one of them can come first. If there's only time for two after milestone 2, I'd do 3 and 5, one AI project and one distributed system. Milestone 5 needs 4 first.
+
+This is a lot for one person. Two of the hard parts finished and explained well are worth more than three half done.
+
+## 15. What each part shows, and what to learn first
 
 I'll only list a skill on my CV after its milestone is merged and I can answer its question without notes.
 
-| Skill                         | Where it shows                      | A question I should expect                                                              |
-| ----------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------- |
-| Modelling a messy domain      | `packages/rules`                    | Why are rules data and not code? What breaks when a law changes halfway through a case? |
-| TypeScript                    | web, api, rules                     | How does one Zod schema become a type, a check and a document?                          |
-| Testing                       | The comparison with the old engine  | How did you know the new engine was right? How do you know the test works?              |
-| PostgreSQL                    | Row security, transactions, indexes | What happens if a developer forgets the user filter?                                    |
-| Changing a live system safely | MongoDB to PostgreSQL               | How would you go back if the counts didn't match?                                       |
-| Background work               | Reminders on pg-boss                | The worker crashes after sending an email but before saving that it did. What happens?  |
-| React and Next.js             | Guide pages and the app             | Which pages are rendered on the server, and why?                                        |
-| Python                        | documents service                   | Why a second language? How do the two sides agree on the format?                        |
-| AI engineering                | Extraction, evaluation, cost limits | How do you stop it inventing a date? How do you measure it?                             |
-| Cloud and DevOps              | Terraform, containers, CI           | What does it cost, and what fails first under load?                                     |
-| Observability                 | Traces across both languages        | A user says a reminder never came. Show me how you'd find out why                       |
-| Security and privacy          | Section 10                          | Someone uploads an email that says "ignore your instructions". What happens?            |
+| Skill                    | Where it shows             | A question I should expect                                            | Learn first                                                                    |
+| ------------------------ | -------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Formal methods           | The prover                 | What does "unsat" prove, and what doesn't it prove?                   | The Z3 guide, then rewrite `isBefore` and the month arithmetic without looking |
+| Modelling a messy domain | Rule packs                 | What happens when a law changes halfway through a case?               | The packs and their sources                                                    |
+| AI engineering           | Rule drafting, benchmark   | How do you know the draft is right when the model sounds sure?        | Precision, recall and how test sets leak                                       |
+| Rust                     | Reminder service           | Who owns this value, and why does this compile?                       | The Rust book, then a small timer without networking                           |
+| Distributed systems      | Raft                       | The leader sends an email and dies. Walk me through what happens next | The Raft paper, and the labs of MIT's distributed systems course               |
+| Testing at depth         | The simulator              | How do you find a bug that happens once in a million runs?            | How FoundationDB and TigerBeetle test                                          |
+| Applied cryptography     | Case files                 | What can the server still learn? How do you take back access?         | Key wrapping, nonces, and what a passkey really signs                          |
+| Offline sync             | Automerge                  | Two devices change the same field offline. Who wins?                  | How CRDTs merge lists and fields                                               |
+| PostgreSQL               | Row security, transactions | What happens if a developer forgets the user filter?                  | Isolation levels and query plans                                               |
+| Cloud and DevOps         | Terraform, AWS, tracing    | What does it cost, and what fails first?                              | One small service built and destroyed by hand                                  |
 
-## 15. What's left out
+## 16. What's left out
 
 | Not adding                 | Add it when                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------ |
 | Kubernetes                 | there are more services than one person can deploy by hand                     |
-| Kafka                      | another team needs the same events                                             |
-| More services              | a module needs to scale or fail on its own, like the documents one             |
+| Kafka                      | several services need the same stream of events                                |
+| A blockchain               | never. Nothing here needs strangers to agree without a server                  |
 | A vector database          | a test shows that looking up rules by country and sector misses real questions |
-| GraphQL                    | someone else builds a client for the API                                       |
+| Training a model           | the benchmark shows hosted models can't draft rules well enough                |
 | Native phone apps          | push notifications from the website turn out not to be enough                  |
 | Filing on someone's behalf | a lawyer has checked it country by country                                     |
 
-Every one of these would look good in a list of technologies and make the project harder to explain.
+## 17. Risks and open questions
 
-## 16. Risks and open questions
-
-- A wrong rule can cost someone their case. Every route shows its source and the date it was checked, and the plan leans towards opening late and closing early.
-- Some official sites block scripts. AFCA, ASIC and the US transport department do, so the Australian rule cites the South Australian Legal Services Commission's handbook, and US airlines aren't in yet. Those pages need a person to check them.
+- A wrong rule can cost someone their case. The prover checks that a rule makes sense. It can't check that the rule says what the law says, so a person still reads the source.
+- The UK bank rule closes 6 years after the problem if you hadn't complained by then. The other limit, 3 years from finding out, is only in the note. The engine should ask for that date.
+- Some official sites block scripts. AFCA, ASIC and the US transport department do, so the Australian rule cites the South Australian Legal Services Commission's handbook, and US airlines aren't in yet.
 - The UK packs use the bank holidays for England and Wales. Scotland and Northern Ireland have a few different days.
-- The exact switch from old to new EU flight rules in October 2027 needs the text of the regulation. This plan only used summaries of it.
-- The name. Check that "Redress" is free to use as a product name and domain outside India before G3.
-- How it pays for itself is open. My preference is free for people, with paid use of the rules API by companies and advice charities later. Taking money from the companies people complain about is out.
+- The exact switch to the new EU flight rules in October 2027 needs the text of the regulation. This plan only used summaries of it.
+- Encryption takes away password resets, which will cost some people their case files. If early users find that worse than the server being able to read them, 5.3 has to change.
+- Check that "Redress" is free to use as a product name and domain outside India before the guide pages go up.
+- How it pays for itself is open. My preference is free for people, with paid use of the rules by companies and advice charities later. Taking money from the companies people complain about is out.
 
 ## Sources
 
@@ -360,8 +412,16 @@ Every one of these would look good in a list of technologies and make the projec
 2. [Ofcom, telecoms complaints](https://www.ofcom.org.uk/phones-and-broadband/service-quality/quicker-complaints-resolution-for-telecoms-customers-under-new-ofcom-rules)
 3. [UK government, energy redress response](https://www.gov.uk/government/consultations/fairer-faster-redress-in-the-energy-market), June 2026
 4. [Regulation (EU) 2026/2202](https://eur-lex.europa.eu/eli/reg/2026/2202/oj/eng). The date is from [Studio Legale Mordiglia](https://www.mordiglia.it/news/new-eu-rules-for-air-transport-regulation-eu-2026-2202-published/) and [FlightClaim24](https://flightclaim24.com/blog/eu261-reform-what-changes)
-5. [Visa UK, purchase disputes](https://www.visa.com/en-gb/personal/security/chargeback-purchase-disputes)
-6. [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/technology)
-7. EU AI Act, article 50, as summarised by [Jones Walker](https://www.joneswalker.com/en/insights/blogs/ai-law-blog/yes-august-2-still-matters-the-eu-approved-a-high-risk-ai-delay-but-most-trans.html)
-8. India's data protection rules, timeline from [India Briefing](https://www.india-briefing.com/news/india-dpdp-compliance-timeline-enforcement-2026-27-44740.html/)
-9. [AWS Free Tier](https://aws.amazon.com/about-aws/whats-new/2025/07/aws-free-tier-credits-month-free-plan)
+5. [Financial Ombudsman, time limits](https://www.financial-ombudsman.org.uk/consumers/complaints-can-help/expect/time-limits)
+6. [Financial Ombudsman decision DRN-5611612](https://www.financial-ombudsman.org.uk/decision/DRN-5611612.pdf), which summarises FCA rule DISP 2.8.2
+7. [AWS, Cedar Analysis](https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies)
+8. [Catala](https://github.com/catalalang/catala)
+9. [arXiv 2605.25186](https://arxiv.org/abs/2605.25186), May 2026
+10. [Resend, idempotency keys](https://resend.com/docs/dashboard/emails/idempotency-keys)
+11. [S2, deterministic simulation testing for async Rust](https://s2.dev/blog/dst)
+12. [Corbado, passkeys and PRF](https://www.corbado.com/blog/passkeys-prf-webauthn)
+13. [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/technology)
+14. [GitHub, Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)
+15. EU AI Act, article 50, as summarised by [Jones Walker](https://www.joneswalker.com/en/insights/blogs/ai-law-blog/yes-august-2-still-matters-the-eu-approved-a-high-risk-ai-delay-but-most-trans.html)
+16. India's data protection rules, timeline from [India Briefing](https://www.india-briefing.com/news/india-dpdp-compliance-timeline-enforcement-2026-27-44740.html/)
+17. [AWS Free Tier](https://aws.amazon.com/about-aws/whats-new/2025/07/aws-free-tier-credits-month-free-plan)
