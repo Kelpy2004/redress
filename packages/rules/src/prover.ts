@@ -83,6 +83,7 @@ export class Question {
   readonly companyDays = Int.const('companyDays')
 
   constructor() {
+    this.#solver.set('timeout', 60_000)
     this.assume(this.companyDays.ge(1), this.companyDays.le(longestCompanyPeriod))
   }
 
@@ -107,6 +108,11 @@ export class Question {
     const known = this.#ends.find((e) => e.length === length && identical(e.start, start))
     if (known) return known.end
     const end = this.#end(start, length, holidays)
+    // a later start never ends earlier, and saying so spares the solver from working it out
+    for (const other of this.#ends.filter((e) => e.length === length)) {
+      this.assume(Or(isBefore(start, other.start), not(isBefore(end, other.end))))
+      this.assume(Or(isBefore(other.start, start), not(isBefore(other.end, end))))
+    }
     this.#ends.push({ start, length, end })
     return end
   }
@@ -276,6 +282,9 @@ interface Situation {
   answer: Answer
 }
 
+export type Affected = Record<'cause' | 'complaint' | 'written' | 'companyDays', string> &
+  Partial<Record<'reply' | 'finalReply', string>>
+
 // someone a new version of a rule affects in one of these ways
 export async function findAffected(
   wanted: Effect[],
@@ -291,7 +300,7 @@ export async function findAffected(
     const now = solveRule(q, newer, facts, holidays)
     if (start) q.assume(not(isBefore(facts.complaint, fixed(start))))
     q.assume(anyOf(wanted.map((effect) => effects[effect](was, now))), ...guess(facts))
-    return q.example({ ...facts }, { companyDays: q.companyDays })
+    return q.example({ ...facts }, { companyDays: q.companyDays }) as Promise<Affected | null>
   }
 
   // an ordinary case is quicker to find and easier to picture, but only the last one proves anything

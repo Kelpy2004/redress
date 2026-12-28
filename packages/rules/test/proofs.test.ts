@@ -1,7 +1,7 @@
 import * as fc from 'fast-check'
 import { describe, expect, it, vi } from 'vitest'
 import { addPeriod } from '../src/dates.ts'
-import { packs, type Rule } from '../src/packs.ts'
+import { packRoutes, type Rule } from '../src/packs.ts'
 import {
   answers,
   anyOf,
@@ -22,8 +22,8 @@ import { timing } from '../src/routes.ts'
 // one proof can take a few seconds, more on CI
 vi.setConfig({ testTimeout: 120_000 })
 
-const rules = packs.flatMap(({ holidays, routes }) =>
-  routes.flatMap(({ id, rules }) => rules.map((rule) => ({ id, rule, holidays }))),
+const rules = packRoutes.flatMap(({ id, rules, holidays }) =>
+  rules.map((rule) => ({ id, rule, holidays })),
 )
 const ruleOf = (id: string) => rules.findLast((r) => r.id === id)!
 const energy = ruleOf('gb-energy-ombudsman').rule

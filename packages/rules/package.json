@@ -10,7 +10,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc",
-    "check-sources": "node scripts/check-sources.ts"
+    "check-sources": "node scripts/check-sources.ts",
+    "draft-rule": "node --env-file-if-exists=.env scripts/draft-rule.ts",
+    "benchmark": "node --env-file-if-exists=.env scripts/benchmark.ts"
   },
   "dependencies": {
     "yaml": "^2.9.1",

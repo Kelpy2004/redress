@@ -17,7 +17,7 @@ export const sectors = [
 const period = z.string().regex(periodPattern, 'Write a period like "8 weeks".')
 const country = z.string().regex(/^[A-Z]{2}$/)
 
-const rule = z.strictObject({
+export const rule = z.strictObject({
   // the rule covers complaints made on or after this date
   complaintsFrom: z.iso.date().optional(),
   // some schemes only count a written complaint
@@ -70,3 +70,8 @@ const folder = new URL('../packs/', import.meta.url)
 export const packs = readdirSync(folder).map((file) =>
   pack.parse(parse(readFileSync(new URL(file, folder), 'utf8'))),
 )
+
+export const packRoutes = packs.flatMap(({ holidays, routes }) =>
+  routes.map((route) => ({ ...route, holidays })),
+)
+export type PackRoute = (typeof packRoutes)[number]

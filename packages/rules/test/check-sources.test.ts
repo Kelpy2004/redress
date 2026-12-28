@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest'
-import { missingPhrases } from '../src/sources.ts'
+import { missingPhrases, pageText } from '../src/sources.ts'
 
-const page = `<script>const old = "4 weeks"</script>
+const page = pageText(`<script>const old = "4 weeks"</script>
   <p>A business has up to <strong>8&nbsp;weeks</strong>
-  to reply.</p>`
+  to reply.</p>`)
 
 it('finds a phrase split by tags, line breaks and non-breaking spaces', () => {
   expect(missingPhrases(page, ['8 weeks', '8 weeks to reply'])).toEqual([])
@@ -18,5 +18,5 @@ it('ignores text inside scripts', () => {
 })
 
 it('does not find 8 weeks inside 18 weeks', () => {
-  expect(missingPhrases('<p>up to 18 weeks</p>', ['8 weeks'])).toEqual(['8 weeks'])
+  expect(missingPhrases('up to 18 weeks', ['8 weeks'])).toEqual(['8 weeks'])
 })

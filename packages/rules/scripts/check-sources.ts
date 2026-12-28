@@ -1,13 +1,9 @@
 import { packs } from '../src/packs.ts'
-import { missingPhrases } from '../src/sources.ts'
+import { missingPhrases, readPage } from '../src/sources.ts'
 
 async function check({ url, mentions }: { url: string; mentions: string[] }) {
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(20_000) })
-    const type = response.headers.get('content-type') ?? ''
-    if (response.status !== 200 || !type.includes('html'))
-      return { result: 'unreadable', detail: `${response.status} ${type}` }
-    const missing = missingPhrases(await response.text(), mentions)
+    const missing = missingPhrases(await readPage(url), mentions)
     return missing.length
       ? { result: 'CHANGED', detail: `not on the page: ${missing.join(', ')}` }
       : { result: 'ok', detail: mentions.join(', ') }

@@ -16,9 +16,38 @@ It needs Node 26, which has the `Temporal` date API and runs TypeScript files di
 `src/prover.ts` turns a rule into equations over unknown dates and asks the Z3 solver for a case that breaks a promise. `test/proofs.test.ts` uses it for two questions:
 
 - Can someone who complained in time be shut out before the route opens?
-- Does a new version of a rule make anyone wait longer or lose time to file?
+- Whose dates change with a new version of a rule? It asks separately about opening later, opening sooner, closing sooner and closing later.
 
 An answer of `null` means no such case exists between 2001 and 2060. Anything else is an example with dates. The solver checks that a rule makes sense, and a person still has to check that it matches the law.
+
+## Draft a rule from its page
+
+```
+npm run draft-rule -w @redress/rules -- gb-telecom-adr
+```
+
+This reads the route's official page and asks an AI model whether the rule still matches it. It prints a report and never changes a pack. You need the address, name and key of a model, so copy `.env.example` to `.env` in this folder and fill it in.
+
+Code checks every draft before the report, and sends the problems back to the model. It gets three tries.
+
+- Each quote has to be on the page, and each new number or start date has to be inside a quote.
+- Versions have to be in date order, and a new one has to change someone's dates.
+- Nobody who complained in time can be newly shut out.
+- "Nothing changed" is refused when the old wording is gone from the page.
+
+For a draft with a new rule, the report has the rule, the quotes, and one person for each way the dates change, or "nobody" when the solver has proved it.
+
+`test/draft.test.ts` runs 14 wrong drafts through the checks. They catch 9. The 5 they miss use a real number from the page in the wrong place, leave something out, or say that nothing changed. Read the page before you approve a draft.
+
+## Benchmark
+
+```
+npm run benchmark -w @redress/rules
+```
+
+A wrong "nothing changed" is the worst miss, because there's no draft for anyone to read. Only a test with known answers can measure it. The benchmark gives the model four rules that are out of date or were wrong (`src/past-rules.yaml`) and twelve that are still right, each with today's page. The answer it should reach is the current pack.
+
+Each result is right, right but refused by a check, wrong and caught, or wrong and missed. The command fails if any are missed. Sixteen cases are too few for a percentage to mean much, so read the rows. No model has been run on it yet.
 
 ## Add a country
 
