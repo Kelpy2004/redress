@@ -9,7 +9,8 @@
   "exports": "./src/routes.ts",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "check-sources": "node scripts/check-sources.ts"
   },
   "dependencies": {
     "yaml": "^2.9.1",
