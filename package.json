@@ -4,7 +4,8 @@
   "type": "module",
   "workspaces": [
     "client",
-    "server"
+    "server",
+    "packages/*"
   ],
   "engines": {
     "node": ">=22.12"
@@ -17,8 +18,9 @@
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck -w @redress/rules",
     "knip": "knip",
-    "check": "npm run format:check && npm run lint && npm test && npm run build"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

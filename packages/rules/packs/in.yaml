@@ -1,0 +1,92 @@
+# the same rules the live app uses, from server/src/escalation/rules.js
+name: India
+countries: [IN]
+
+routes:
+  - id: in-rbi-ombudsman
+    name: RBI Ombudsman
+    sectors: [banking, payments]
+    portal: https://cms.rbi.org.in/
+    note: >-
+      For complaints under the 2026 scheme. The bank has the longer of 30 days and the payment
+      system's own period, so confirm which one applies. You then have 90 days from the end of that
+      period or the bank's last message, whichever is later.
+    rules:
+      - wait: ask
+        opensOn: reply
+        closes: [{ within: 90 days, of: [waitEnd, lastContact] }]
+    source:
+      url: https://rbi.org.in/Scripts/FAQDisplay.aspx?Id=153
+      mentions: [30 days, 90 days]
+      checkedOn: 2026-12-12
+
+  - id: in-insurance-ombudsman
+    name: Insurance Ombudsman
+    sectors: [insurance]
+    portal: https://cioins.co.in/Complaint/Online
+    note: >-
+      The clock starts from your last written complaint, so a phone call does not count. Check the
+      claim and jurisdiction limits before you file.
+    rules:
+      - clock: written
+        wait: 1 month
+        opensOn: reply
+        closes: [{ within: 1 year, of: [opening] }]
+    source:
+      url: https://www.cioins.co.in/Faqs
+      mentions: [one month, one year]
+      checkedOn: 2026-12-12
+
+  - id: in-helpline-ecommerce
+    name: National Consumer Helpline
+    sectors: [ecommerce]
+    portal: https://consumerhelpline.gov.in/
+    note: >-
+      The grievance officer has 48 hours to acknowledge the complaint and one month to resolve it.
+      You can also contact the helpline earlier.
+    rules:
+      - wait: 1 month
+    source:
+      url: https://consumeraffairs.gov.in/public/upload/files/E%20Commerce%20Amendment%20Rules%202026_1789128659.pdf
+      mentions: [one month]
+      checkedOn: 2026-12-12
+
+  - id: in-airsewa
+    name: AirSewa
+    sectors: [airline]
+    portal: https://airsewa.gov.in/
+    note: >-
+      Opens when you are not satisfied with the nodal officer's reply, or when the period AirSewa
+      shows for your category runs out.
+    rules:
+      - opensOn: reply
+    source:
+      url: https://civilaviation.gov.in/index.php/grivance
+      mentions: [AirSewa]
+      checkedOn: 2026-12-12
+
+  - id: in-helpline
+    name: National Consumer Helpline
+    sectors: [other, telecom, energy]
+    portal: https://consumerhelpline.gov.in/
+    note: The 30 days are a reminder set by Redress, not a legal period. You can call earlier.
+    rules:
+      - wait: 30 days
+    source:
+      url: https://consumerhelpline.gov.in/
+      mentions: [National Consumer Helpline]
+      checkedOn: 2026-12-12
+
+  - id: in-consumer-commission
+    name: Consumer commission
+    sectors: [banking, payments, insurance, telecom, energy, ecommerce, airline, other]
+    portal: https://e-jagriti.gov.in/
+    note: >-
+      The normal limit is two years from the cause of action. A late filing can still be admitted if
+      there is sufficient cause.
+    rules:
+      - closes: [{ within: 24 months, of: [cause] }]
+    source:
+      url: https://consumerhelpline.gov.in/public/knowledgebasedetails/Consumer%20Protection%20Act%202019
+      mentions: [two years]
+      checkedOn: 2026-12-12
