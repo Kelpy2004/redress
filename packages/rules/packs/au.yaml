@@ -9,7 +9,8 @@ routes:
     note: >-
       The firm has 30 days for a standard complaint. Hardship, default notice and superannuation
       complaints have their own periods. You have 2 years from the firm's response, and normally 6
-      years from when you found out about the loss, whichever ends first.
+      years from when you found out about the loss, whichever ends first. If the 6 years are nearly
+      over, contact AFCA now instead of waiting for the firm.
     rules:
       - wait: 30 days
         opensOn: finalReply

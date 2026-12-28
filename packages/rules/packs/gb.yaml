@@ -34,17 +34,17 @@ routes:
     portal: https://complaintsubmission.financial-ombudsman.org.uk/
     note: >-
       The firm has 8 weeks to send its final response. After that response you have 6 months to go
-      to the ombudsman. The outer limit is 6 years from the problem, or 3 years from when you found
-      out about it if that is later.
+      to the ombudsman. You must complain to the firm within 6 years of the problem, or 3 years of
+      finding out about it if that is later. Keep proof of the date you complained.
     rules:
       - wait: 8 weeks
         opensOn: finalReply
         closes:
           - { within: 6 months, of: [reply] }
-          - { within: 6 years, of: [cause] }
+          - { within: 6 years, of: [cause], stoppedBy: complaint }
     source:
-      url: https://www.financial-ombudsman.org.uk/consumers/how-to-complain
-      mentions: [8 weeks, 6 months]
+      url: https://www.financial-ombudsman.org.uk/consumers/complaints-can-help/expect/time-limits
+      mentions: [complain to a business within, 6 years, 8 weeks, 6 months]
       checkedOn: 2026-12-28
 
   - id: gb-financial-ombudsman-payments
@@ -60,7 +60,7 @@ routes:
         opensOn: finalReply
         closes:
           - { within: 6 months, of: [reply] }
-          - { within: 6 years, of: [cause] }
+          - { within: 6 years, of: [cause], stoppedBy: complaint }
     source:
       url: https://www.fca.org.uk/consumers/how-complain
       mentions: [15 business days, 35 business days, 6 months]

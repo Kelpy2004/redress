@@ -32,6 +32,8 @@ const rule = z.strictObject({
         within: period,
         // counted from the latest of these
         of: z.array(z.enum(['opening', 'waitEnd', 'lastContact', 'reply', 'cause'])).min(1),
+        // complaining to the company in time ends this limit
+        stoppedBy: z.literal('complaint').optional(),
       }),
     )
     .default([]),

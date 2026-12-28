@@ -86,9 +86,12 @@ function timing(rule: Rule, facts: Facts, holidays: string[]) {
     reply: reply?.date,
     cause: facts.cause,
   }
-  const limits = rule.closes.flatMap(({ within, of }) => {
-    const from = of.map((name) => dates[name])
-    return from.every((date) => date !== undefined) ? [addPeriod(latest(from), within)] : []
+  const limits = rule.closes.flatMap(({ within, of, stoppedBy }) => {
+    const from = of.map((name) => dates[name]).filter((date) => date !== undefined)
+    if (from.length < of.length) return []
+    const limit = addPeriod(latest(from), within)
+    const stopped = stoppedBy && facts[stoppedBy] && facts[stoppedBy] <= limit
+    return stopped ? [] : [limit]
   })
 
   const needs: Need[] = []

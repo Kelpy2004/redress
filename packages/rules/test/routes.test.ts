@@ -15,9 +15,26 @@ describe('United Kingdom', () => {
     expect(route('gb-financial-ombudsman', facts, '2026-11-25')).toMatchObject({
       state: 'waiting',
       opens: '2026-11-26',
-      closes: '2032-09-20',
+      closes: null,
     })
     expect(route('gb-financial-ombudsman', facts, '2026-11-26').state).toBe('open')
+  })
+
+  it('stays open after 6 years when the bank got the complaint on the last day', () => {
+    const facts = { cause: '2020-12-01', complaint: '2026-12-01' }
+    expect(route('gb-financial-ombudsman', facts, '2027-01-26')).toMatchObject({
+      state: 'open',
+      opens: '2027-01-26',
+      closes: null,
+    })
+  })
+
+  it('is closed when the complaint itself came after 6 years', () => {
+    const facts = { cause: '2020-12-01', complaint: '2026-12-02' }
+    expect(route('gb-financial-ombudsman', facts, '2027-01-27')).toMatchObject({
+      state: 'closed',
+      closes: '2026-12-01',
+    })
   })
 
   it('opens early on a final response and closes 6 months after it', () => {
