@@ -10,18 +10,20 @@ Redress tracks a consumer complaint from the first ticket to the ombudsman. Scop
 
 - `server/`: Express 5 API on Node 26, Mongoose 9, Zod 4. `src/app.js` builds the app, `src/index.js` starts it.
 - `client/`: React 19 on Vite 8.
+- `packages/rules/`: TypeScript rule engine and country packs for the global version. The live app doesn't use it yet. The plan is in `docs/GLOBAL_PLAN.md`.
 - `docs/`: plan, Code0 log, screenshots.
 
 ## Commands (repo root)
 
-| Command          | What it does                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------ |
-| `npm run dev`    | API on :5000 and client on :5173 (Vite proxies `/api`)                                           |
-| `npm test`       | Vitest in both workspaces                                                                        |
-| `npm run lint`   | oxlint over the whole repo                                                                       |
-| `npm run format` | Prettier over the whole repo                                                                     |
-| `npm run check`  | format check, lint, tests, build. Must pass before anything is called done                       |
-| `npm run knip`   | unused files, exports and dependencies. Runs in CI, since Smart App Control blocks it on Windows |
+| Command             | What it does                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| `npm run dev`       | API on :5000 and client on :5173 (Vite proxies `/api`)                                           |
+| `npm test`          | Vitest in every workspace                                                                        |
+| `npm run lint`      | oxlint over the whole repo                                                                       |
+| `npm run typecheck` | TypeScript in `packages/rules`                                                                   |
+| `npm run format`    | Prettier over the whole repo                                                                     |
+| `npm run check`     | format check, lint, types, tests, build. Must pass before anything is called done                |
+| `npm run knip`      | unused files, exports and dependencies. Runs in CI, since Smart App Control blocks it on Windows |
 
 ## Working rules
 
