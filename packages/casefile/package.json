@@ -1,0 +1,27 @@
+{
+  "name": "@redress/casefile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "exports": {
+    ".": "./src/case-file.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@automerge/automerge": "^3.6.0",
+    "@hpke/core": "^1.10.1",
+    "zod": "^4.6.7"
+  }
+}

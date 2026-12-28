@@ -5,6 +5,7 @@
   "workspaces": [
     "client",
     "server",
+    "apps/*",
     "packages/*"
   ],
   "engines": {
@@ -18,7 +19,7 @@
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck -w @redress/rules",
+    "typecheck": "npm run typecheck --workspaces --if-present",
     "knip": "knip",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
   },
