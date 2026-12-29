@@ -1,0 +1,40 @@
+# Rules that are out of date or were wrong. The benchmark gives them to the model with today's page
+# and expects the rules in packs/ back.
+
+# until 7 April 2026, https://www.commsombudsman.org/faqs
+gb-telecom-adr:
+  mentions: [8 weeks, 12 months]
+  rules:
+    - wait: 8 weeks
+      opensOn: finalReply
+      closes: [{ within: 12 months, of: [reply] }]
+
+# before the 15 business days in https://handbook.fca.org.uk/handbook/DISP/1/6.html
+gb-financial-ombudsman-payments:
+  mentions: [8 weeks, 6 months]
+  rules:
+    - wait: 8 weeks
+      opensOn: finalReply
+      closes:
+        - { within: 6 months, of: [reply] }
+        - { within: 6 years, of: [cause], stoppedBy: complaint }
+
+# until 4 October 2021, https://oia.pmc.gov.au/published-impact-analyses-and-reports/financial-firm-internal-dispute-resolution
+au-afca:
+  mentions: [45 days, 2 years, 6 years]
+  rules:
+    - wait: 45 days
+      opensOn: finalReply
+      closes:
+        - { within: 2 years, of: [reply] }
+        - { within: 6 years, of: [cause] }
+
+# a mistake in the first version of this pack, which the solver found
+gb-financial-ombudsman:
+  mentions: [6 years, 8 weeks, 6 months]
+  rules:
+    - wait: 8 weeks
+      opensOn: finalReply
+      closes:
+        - { within: 6 months, of: [reply] }
+        - { within: 6 years, of: [cause] }

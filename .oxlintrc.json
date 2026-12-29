@@ -1,18 +1,18 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "unicorn", "oxc"],
-  "ignorePatterns": ["**/dist/**", "**/coverage/**"],
+  "ignorePatterns": ["**/dist/**", "**/coverage/**", "**/.next/**", "**/out/**"],
   "rules": {
     "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
     "no-console": ["error", { "allow": ["info", "warn", "error"] }]
   },
   "overrides": [
     {
-      "files": ["server/**/*.js"],
+      "files": ["server/**/*.js", "packages/**/*.ts"],
       "env": { "node": true }
     },
     {
-      "files": ["client/**/*.{js,jsx}"],
+      "files": ["client/**/*.{js,jsx}", "apps/web/{app,src}/**/*.{ts,tsx}"],
       "plugins": ["react", "jsx-a11y"],
       "env": { "browser": true },
       "rules": {
@@ -22,7 +22,12 @@
       }
     },
     {
-      "files": ["**/*.test.{js,jsx}"],
+      "files": ["apps/web/app/**/*.tsx"],
+      "plugins": ["react"],
+      "rules": { "react/only-export-components": "off" }
+    },
+    {
+      "files": ["**/*.test.{js,jsx,ts}"],
       "plugins": ["vitest"]
     }
   ]

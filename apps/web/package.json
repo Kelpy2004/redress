@@ -1,0 +1,33 @@
+{
+  "name": "@redress/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "next build && node scripts/finish.ts",
+    "try": "node scripts/try.ts .try",
+    "test": "vitest run --dir test",
+    "test:browser": "playwright test",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@redress/casefile": "^0.1.0",
+    "@redress/rules": "^0.1.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "temporal-polyfill": "^1.0.9"
+  }
+}

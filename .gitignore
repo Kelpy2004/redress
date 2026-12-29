@@ -1,6 +1,12 @@
 node_modules/
 dist/
+.next/
+out/
+.try/
+.playwright/
+next-env.d.ts
 coverage/
 .env
 *.log
 .DS_Store
+*.tsbuildinfo

@@ -1,0 +1,120 @@
+name: United Kingdom
+countries: [GB]
+# England and Wales, from https://www.gov.uk/bank-holidays.json
+holidays:
+  - 2026-01-01
+  - 2026-04-03
+  - 2026-04-06
+  - 2026-05-04
+  - 2026-05-25
+  - 2026-08-31
+  - 2026-12-25
+  - 2026-12-28
+  - 2027-01-01
+  - 2027-03-26
+  - 2027-03-29
+  - 2027-05-03
+  - 2027-05-31
+  - 2027-08-30
+  - 2027-12-27
+  - 2027-12-28
+  - 2028-01-03
+  - 2028-04-14
+  - 2028-04-17
+  - 2028-05-01
+  - 2028-05-29
+  - 2028-08-28
+  - 2028-12-25
+  - 2028-12-26
+
+routes:
+  - id: gb-financial-ombudsman
+    name: Financial Ombudsman Service
+    sectors: [banking, insurance]
+    portal: https://complaintsubmission.financial-ombudsman.org.uk/
+    note: >-
+      The firm has 8 weeks to send its final response. After that response you have 6 months to go
+      to the ombudsman. You must complain to the firm within 6 years of the problem, or 3 years of
+      finding out about it if that is later. Keep proof of the date you complained.
+    rules:
+      - wait: 8 weeks
+        opensOn: finalReply
+        closes:
+          - { within: 6 months, of: [reply] }
+          - { within: 6 years, of: [cause], stoppedBy: complaint }
+    source:
+      url: https://www.financial-ombudsman.org.uk/consumers/complaints-can-help/expect/time-limits
+      mentions: [complain to a business within, 6 years, 8 weeks, 6 months]
+      checkedOn: 2026-12-28
+
+  - id: gb-financial-ombudsman-payments
+    name: Financial Ombudsman Service
+    sectors: [payments]
+    portal: https://complaintsubmission.financial-ombudsman.org.uk/
+    note: >-
+      Complaints about payments and e-money normally get an answer in 15 business days. If the firm
+      explains a delay it can take up to 35 business days. The ombudsman's own page says 15 days, so
+      this uses the longer reading.
+    rules:
+      - wait: 15 business days
+        opensOn: finalReply
+        closes:
+          - { within: 6 months, of: [reply] }
+          - { within: 6 years, of: [cause], stoppedBy: complaint }
+    source:
+      url: https://www.fca.org.uk/consumers/how-complain
+      mentions: [15 business days, 35 business days, 6 months]
+      checkedOn: 2026-12-28
+
+  - id: gb-telecom-adr
+    name: Communications Ombudsman or CISAS
+    sectors: [telecom]
+    portal: https://www.commsombudsman.org/raise-dispute
+    note: >-
+      Each provider belongs to one of the two schemes, so check which one covers yours. A deadlock
+      letter opens the route early, and you have 12 months from that letter.
+    rules:
+      - wait: 8 weeks
+        opensOn: finalReply
+        closes: [{ within: 12 months, of: [reply] }]
+      - complaintsFrom: 2026-04-08
+        wait: 6 weeks
+        opensOn: finalReply
+        closes: [{ within: 12 months, of: [reply] }]
+    source:
+      url: https://www.commsombudsman.org/faqs
+      mentions: [8 April 2026, 6 weeks, 12 months]
+      checkedOn: 2026-12-28
+
+  - id: gb-energy-ombudsman
+    name: Energy Ombudsman
+    sectors: [energy]
+    portal: https://www.energyombudsman.org/raise-dispute
+    note: >-
+      A deadlock letter opens the route early, and you have 12 months from that letter. The
+      government has agreed to cut the wait to 6 weeks but has not set the date.
+    rules:
+      - wait: 8 weeks
+        opensOn: finalReply
+        closes: [{ within: 12 months, of: [reply] }]
+    source:
+      url: https://www.energyombudsman.org/faqs
+      mentions: [8 weeks, 12 months]
+      checkedOn: 2026-12-28
+
+  - id: gb-flight-adr
+    name: AviationADR or CEDR
+    sectors: [airline]
+    portal: https://www.caa.co.uk/air-passengers/travel-problems-and-rights/travel-complaints/alternative-dispute-resolution/
+    note: >-
+      Check which scheme the airline belongs to. If it belongs to neither, the Civil Aviation
+      Authority may take the complaint, but its view is not binding. Without a final response, the
+      12 months run from your last written message to the airline.
+    rules:
+      - wait: 8 weeks
+        opensOn: finalReply
+        closes: [{ within: 12 months, of: [reply] }]
+    source:
+      url: https://www.caa.co.uk/air-passengers/travel-problems-and-rights/travel-complaints/alternative-dispute-resolution/
+      mentions: [eight weeks, 12 months]
+      checkedOn: 2026-12-28

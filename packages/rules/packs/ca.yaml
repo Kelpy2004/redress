@@ -1,0 +1,20 @@
+name: Canada
+countries: [CA]
+
+routes:
+  - id: ca-obsi
+    name: Ombudsman for Banking Services and Investments
+    sectors: [banking, payments]
+    portal: https://consumerportal.obsi.ca/public/inquiries/inquiry
+    note: >-
+      Opens on the bank's final written response, or once more than 56 days have passed since you
+      complained. You have 180 days after the final response.
+    rules:
+      # "more than 56 days", so the first day is day 57
+      - wait: 57 days
+        opensOn: finalReply
+        closes: [{ within: 180 days, of: [reply] }]
+    source:
+      url: https://obsi.ca/en/how-we-work/faqs/
+      mentions: [56 days, 180 days]
+      checkedOn: 2026-12-28

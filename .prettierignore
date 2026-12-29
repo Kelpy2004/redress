@@ -1,4 +1,6 @@
 dist/
+out/
+next-env.d.ts
 coverage/
 package-lock.json
 # Hidden folders hold tool and editor state. Only these two are part of the project.

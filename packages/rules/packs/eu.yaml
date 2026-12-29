@@ -1,0 +1,62 @@
+name: European Union, Iceland and Norway
+countries:
+  - AT
+  - BE
+  - BG
+  - CY
+  - CZ
+  - DE
+  - DK
+  - EE
+  - ES
+  - FI
+  - FR
+  - GR
+  - HR
+  - HU
+  - IE
+  - IS
+  - IT
+  - LT
+  - LU
+  - LV
+  - MT
+  - NL
+  - 'NO' # unquoted, older YAML parsers read this as false
+  - PL
+  - PT
+  - RO
+  - SE
+  - SI
+  - SK
+
+routes:
+  - id: eu-flight-enforcement
+    name: National enforcement body for air passenger rights
+    sectors: [airline]
+    portal: https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm
+    note: >-
+      Send the airline the EU complaint form first. The body to contact is the one in the country
+      where the problem happened. New rules under Regulation (EU) 2026/2202 apply from 23 October
+      2027 and are not in this pack yet.
+    rules:
+      - wait: 2 months
+        opensOn: reply
+    source:
+      url: https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm
+      mentions: [2 months]
+      checkedOn: 2026-12-28
+
+  - id: eu-ecc-net
+    name: European Consumer Centre in your country
+    sectors: [ecommerce, airline, other]
+    crossBorder: true
+    portal: https://www.eccnet.eu/
+    note: >-
+      Free help when the seller is in another EU country, Iceland or Norway. Contact the centre in
+      the country where you live.
+    rules: [{}]
+    source:
+      url: https://commission.europa.eu/topics/consumers/consumer-rights-and-complaints/resolve-your-consumer-complaint/european-consumer-centres-network-ecc-net_en
+      mentions: [in the country where you live]
+      checkedOn: 2026-12-28

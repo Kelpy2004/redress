@@ -1,0 +1,16 @@
+name: United States
+countries: [US]
+
+routes:
+  - id: us-cfpb
+    name: Consumer Financial Protection Bureau
+    sectors: [banking, payments]
+    portal: https://www.consumerfinance.gov/complaint/
+    note: >-
+      You can file at any time. Companies generally respond in 15 days, and some take up to 60. For
+      an error on a credit report you must dispute it with the credit bureau first.
+    rules: [{}]
+    source:
+      url: https://www.consumerfinance.gov/complaint/process/
+      mentions: [15 days, 60 days]
+      checkedOn: 2026-12-28

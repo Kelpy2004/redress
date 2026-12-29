@@ -1,0 +1,32 @@
+{
+  "name": "@redress/rules",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "exports": {
+    ".": "./src/routes.ts",
+    "./packs": "./src/packs.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "check-sources": "node scripts/check-sources.ts",
+    "draft-rule": "node --env-file-if-exists=.env scripts/draft-rule.ts",
+    "watch-pages": "node --env-file-if-exists=.env scripts/watch-pages.ts",
+    "benchmark": "node --env-file-if-exists=.env scripts/benchmark.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "z3-solver": "^5.5.0"
+  }
+}
