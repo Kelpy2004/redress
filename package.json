@@ -21,12 +21,21 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "knip": "knip",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run build -w @redress/web"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
     "knip": "^6.55.0",
     "oxlint": "^1.97.0",
     "prettier": "^3.10.2"
+  },
+  "knip": {
+    "workspaces": {
+      "apps/web": {
+        "entry": [
+          "scripts/service-worker.js"
+        ]
+      }
+    }
   }
 }
