@@ -98,6 +98,15 @@ export class CaseFile<T> {
     return this.#access.members
   }
 
+  // with the devices that were removed
+  get everyone() {
+    return this.#access.everyone
+  }
+
+  get unsent() {
+    return this.#unsent.size
+  }
+
   async edit(change: (doc: T) => void) {
     this.#mustHaveAccess()
     const next = A.change(this.#doc, change)
@@ -165,8 +174,7 @@ export class CaseFile<T> {
 
   async #sync(server: Server) {
     for (let tries = 0; tries < maxTries; tries++) {
-      const { entries, changes } = await server.pull(this.id, this.#cursor)
-      await this.#take(entries, changes)
+      await this.#pull(server)
       if (!this.#hasAccess()) return this.#status()
       if (!this.#cursor.entries) {
         await server.addEntry(this.id, this.#entries[0]!)
@@ -174,7 +182,11 @@ export class CaseFile<T> {
       }
       // an edit stays unsent until it comes back, so one the server loses is sent again
       const unsent = await this.#sealUnsent()
-      if (!unsent.length || (await server.addChanges(this.id, unsent))) return this.#status()
+      if (!unsent.length) return this.#status()
+      if (await server.addChanges(this.id, unsent)) {
+        await this.#pull(server)
+        return this.#status()
+      }
     }
     throw new Refused('The server keeps refusing edits.')
   }
@@ -187,7 +199,8 @@ export class CaseFile<T> {
     }
   }
 
-  async #take(entries: Signed[], changes: Signed[]) {
+  async #pull(server: Server) {
+    const { entries, changes } = await server.pull(this.id, this.#cursor)
     for (const entry of entries) {
       const mine = this.#entries[this.#cursor.entries]
       if (!mine) await this.#follow(entry)
@@ -254,9 +267,7 @@ export class CaseFile<T> {
       const access = this.#access
       if (!this.#hasAccess() || (sealed && JSON.parse(sealed.text).access === access.head)) continue
       const { bytes } = this.#known.get(hash)!
-      const fresh = await sealChange(this.id, access, this.#device, this.#keys, bytes)
-      // it can come back from the server in the meantime
-      if (this.#unsent.has(hash)) this.#unsent.set(hash, fresh)
+      this.#unsent.set(hash, await sealChange(this.id, access, this.#device, this.#keys, bytes))
     }
     return [...this.#unsent.values()].filter((sealed) => sealed !== null)
   }

@@ -103,7 +103,7 @@ describe('syncing through the API', () => {
 })
 
 describe('a request', () => {
-  const path = () => `/cases/${onPhone.id}?entries=0&changes=0`
+  const path = () => `/api/cases/${onPhone.id}?entries=0&changes=0`
   const send = async (
     signed: Partial<Parameters<typeof signRequest>[1]>,
     device = phone,
@@ -120,7 +120,7 @@ describe('a request', () => {
 
   it.each([
     ['another server', { origin: 'https://evil.example' }],
-    ['another address', { path: '/cases' }],
+    ['another address', { path: '/api/cases' }],
     ['another method', { method: 'POST' }],
     ['another body', { body: '{}' }],
     ['ten minutes ago', { at: Date.now() - 600_000 }],
@@ -135,6 +135,24 @@ describe('a request', () => {
     expect((await fetch(api.origin + path())).status).toBe(401)
     const other = await newDevice()
     expect((await send({}, { ...phone, signing: other.signing })).status).toBe(401)
+  })
+})
+
+describe('pairing a device', () => {
+  it('finds the public keys of a new device by the id on its screen', async () => {
+    const laptop = await newDevice()
+    expect(await server(phone).card(laptop.id)).toBeNull()
+    await server(laptop).publish()
+    await server(laptop).publish()
+    expect(await server(phone).card(laptop.id)).toEqual(laptop.card)
+  })
+
+  it('stores no keys under the id of another device', async () => {
+    const [laptop, attacker] = [await newDevice(), await newDevice()]
+    const pretending = { ...attacker, card: laptop.card }
+    await expect(server(pretending).publish()).rejects.toThrow('401')
+    await expect(server({ ...laptop, id: attacker.id }).publish()).resolves.not.toThrow()
+    expect(await server(phone).card(attacker.id)).toBeNull()
   })
 })
 

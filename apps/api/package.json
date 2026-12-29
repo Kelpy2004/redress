@@ -19,6 +19,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fastify/static": "^11.0.0",
     "@redress/casefile": "^0.1.0",
     "fastify": "^5.12.10",
     "pg": "^8.23.1",

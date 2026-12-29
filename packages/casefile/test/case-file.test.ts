@@ -251,8 +251,10 @@ describe('when things break halfway', () => {
     const addChanges = server.addChanges.bind(server)
     server.addChanges = async () => true
     await onPhone.sync(server)
+    expect(onPhone.unsent).toBe(1)
     server.addChanges = addChanges
     await onPhone.sync(server)
+    expect(onPhone.unsent).toBe(0)
     expect(server.cases.get(onPhone.id)!.changes.size).toBe(2)
   })
 })

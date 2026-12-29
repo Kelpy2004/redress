@@ -1,11 +1,19 @@
 import { z } from 'zod'
 import type { Server } from './case-file.ts'
-import type { Device } from './device.ts'
+import { type Card, card, type Device } from './device.ts'
 import { signRequest } from './request.ts'
 import { Refused, signed, type Signed } from './signed.ts'
 
 const logs = z.object({ entries: z.array(signed), changes: z.array(signed) })
 const caseIds = z.array(z.string())
+const foundCard = z.object({ card: card.nullable() })
+
+export interface Connection extends Server {
+  cases(): Promise<string[]>
+  // lets another device find this one's public keys by its id
+  publish(): Promise<void>
+  card(id: string): Promise<Card | null>
+}
 
 const maxBatch = 500_000
 
@@ -24,8 +32,9 @@ function* batches(changes: Signed[]) {
   yield batch
 }
 
-export function connect(origin: string, device: Device): Server & { cases(): Promise<string[]> } {
-  async function call(method: string, path: string, content?: unknown) {
+export function connect(origin: string, device: Device): Connection {
+  async function call(method: string, route: string, content?: unknown) {
+    const path = `/api${route}`
     const body = content ? JSON.stringify(content) : ''
     const authorization = await signRequest(device, { origin, method, path, at: Date.now(), body })
     const response = await fetch(origin + path, {
@@ -40,6 +49,12 @@ export function connect(origin: string, device: Device): Server & { cases(): Pro
   }
 
   return {
+    async publish() {
+      await call('PUT', '/card', device.card)
+    },
+    async card(id) {
+      return foundCard.parse(await (await call('GET', `/cards/${id}`)).json()).card
+    },
     async cases() {
       return caseIds.parse(await (await call('GET', '/cases')).json())
     },

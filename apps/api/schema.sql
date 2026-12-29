@@ -1,6 +1,13 @@
 -- The server stores two logs per case and can read neither of them. Every query runs as
 -- redress_api with app.device set to the device that signed the request.
 
+-- public keys. whoever pairs a device compares its id, which is a hash of them
+create table cards (
+  device_id text primary key,
+  signing text not null,
+  sealing text not null
+);
+
 create table cases (
   id text primary key,
   change_count int not null default 0
@@ -45,10 +52,14 @@ create function has_members(id text) returns boolean
   language sql stable security definer set search_path = public, pg_temp
   return exists (select from members where case_id = id);
 
+alter table cards enable row level security;
 alter table cases enable row level security;
 alter table members enable row level security;
 alter table entries enable row level security;
 alter table changes enable row level security;
+
+create policy read on cards for select using (true);
+create policy add on cards for insert with check (device_id = current_setting('app.device'));
 
 create policy read on cases for select using (is_member(id));
 create policy start on cases for insert with check (true);
@@ -85,4 +96,4 @@ end
 $$;
 grant usage on schema public to redress_api;
 grant select, insert, update on cases, members to redress_api;
-grant select, insert on entries, changes to redress_api;
+grant select, insert on cards, entries, changes to redress_api;

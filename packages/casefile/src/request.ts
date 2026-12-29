@@ -12,7 +12,7 @@ const requestBody = z.strictObject({
   at: z.number(),
   body: z.string(),
 })
-export type SignedRequest = Omit<z.infer<typeof requestBody>, 'type' | 'card'>
+type SignedRequest = Omit<z.infer<typeof requestBody>, 'type' | 'card'>
 
 const maxAge = 5 * 60_000
 
