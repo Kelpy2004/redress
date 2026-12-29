@@ -1,6 +1,6 @@
 # Redress global: plan and architecture
 
-Written on 28 Dec 2026 and updated on 29 Dec. The rule engine, the packs for six regions, the prover and the code for drafting rules are built in `packages/rules`. No AI model has been run on it yet. Everything else here is planned. The live app still runs the code described in [PLAN.md](PLAN.md).
+Written on 28 Dec 2026 and updated on 29 Dec. Three parts are built: the rules with their prover and drafting code in `packages/rules`, the encrypted case files in `packages/casefile`, and the web app with its API in `apps`. [apps/README.md](../apps/README.md) says how to try it. No AI model has been run on the drafting code yet. The reminders, reading letters and AWS are planned. The live app still runs the code described in [PLAN.md](PLAN.md).
 
 ## 1. What stops Redress from working outside India
 
@@ -113,14 +113,17 @@ A case file holds bank letters, medical claims and account numbers, so the serve
 
 Each case is encrypted on the person's device. The server keeps encrypted changes and files, and passes them between that person's devices. Phone and laptop can both be offline, both add a contact, and both end up with the same case, because the file is a CRDT, a data structure that merges edits without a server deciding who wins.
 
-A small trial used Automerge and Web Crypto, the encryption built into browsers. Two offline copies merged with both contacts kept, the company's name didn't appear anywhere in what the server stored, another key couldn't open it, and one changed byte was noticed.
+This is built in `packages/casefile`, with Automerge for merging and Web Crypto, the encryption built into browsers. The hard part was the keys:
 
-The hard part is the keys:
+- A new device has to get the key without trusting the server. Its id is a hash of its public keys, and you type that id from its own screen. A server that swapped in its own keys would have a different id. Passkeys can carry a key too, through an extension called PRF, but support still varies by browser and system [12], so they aren't used.
+- Losing every device and the recovery code means losing the file. The app says so before the first case is saved, and asks for the end of the code to make sure it was written down.
+- Sharing a case with a relative or an advice charity locks the case key for their device. Every change of access starts a new key, so someone who's removed can't read what comes after. They keep what they've already seen.
+- The list of who has access is a signed log, and each entry holds the hash of the one before it. So the server can't add a device, or undo a removal without being noticed.
+- The server can't search cases, fix a broken one or work out a date. The rule engine runs on the device instead.
 
-- A new device has to get the key without the server seeing it. Passkeys can do this through an extension called PRF, but support still varies by browser and system [12]. So everyone also gets a recovery code.
-- Losing every device and the code means losing the file. The app has to say this plainly before the first case is saved.
-- Sharing a case with a relative or an advice charity means locking the case key for their device. Taking access back means a new key from then on, and they keep what they've already seen.
-- The server can't search cases, fix a broken one or work out a date. The rule engine runs on the device instead, which it already can, since it needs no database or network.
+Sync code is like consensus code, easy to get nearly right. So it's tested the way 5.2 describes: a simulator runs several devices with one random seed, crashes them at any point, loses messages and lets the server lie. It found a real bug in run 114. Two quick edits could both disappear if the app closed at the wrong moment. The seed replays it, and the fix has its own test.
+
+[The package's README](../packages/casefile/README.md) lists what the server can still see and the limits that are known.
 
 The reminder service gets a date, a route and where to send the message. It knows the route so people can be told when that rule changes. It never gets the company, the amount or what happened.
 
@@ -135,10 +138,10 @@ Each choice had to pass three tests. Does the product need it? Do employers ask 
 | Reminder service        | Rust with Tokio, tested with Turmoil and Stateright | No pauses, small memory, and the best tools for simulating a network. Stateright tries every order of events in small cases, Turmoil runs long random ones | Go. Simpler, with weaker support for this kind of testing                                              |
 | Sync and encryption     | Automerge and the browser's Web Crypto              | Merging is solved and well tested there, and no encryption code is written by hand                                                                         | A server that merges edits. It would have to read them                                                 |
 | AI and its measurements | Python 3.12 with FastAPI                            | The best libraries for PDFs, email and evaluation are in Python. Drafting rules stays in TypeScript, next to the prover and the pack format                | Doing it in TypeScript, with weaker tools for evaluation                                               |
-| Web                     | Next.js 16 with React 19                            | Guide pages are rendered on the server for search engines. The app itself runs on the device                                                               | Vite only. Fine for the app, wrong for public pages in several languages                               |
-| API                     | Fastify 5, Zod, OpenAPI                             | Close to the Express code I have, and one schema validates, types and documents a request                                                                  | NestJS. Common in job ads, but built for bigger teams                                                  |
-| Database                | PostgreSQL with Drizzle                             | Accounts, devices, shares and encrypted changes point at each other. Row-level security keeps people apart inside the database                             | MongoDB. It suited one document per case, and the server no longer has that document                   |
-| Sign-in                 | Better Auth with passkeys                           | No passwords to leak, and passkeys carry the encryption key where the device supports it                                                                   | My own JWT code. Passkeys and signing out other devices aren't worth writing by hand                   |
+| Web                     | Next.js 16 with React 19                            | Guide pages are written as HTML at build time for search engines. The app itself runs on the device                                                        | Vite only. Fine for the app, wrong for public pages in several languages                               |
+| API                     | Fastify 5, Zod                                      | Close to the Express code I have, and one schema validates and types a request                                                                             | NestJS. Common in job ads, but built for bigger teams                                                  |
+| Database                | PostgreSQL with plain SQL                           | Row-level security keeps people apart inside the database, and there are five tables and about ten queries, too few to need an ORM                         | MongoDB. It suited one document per case, and the server no longer has that document                   |
+| Sign-in                 | None. Each device signs its requests                | The device already has a key for its case files. No accounts, passwords or sessions means nothing to leak or reset                                         | Better Auth with passkeys. Reminders will need an email address, and that can live in their service    |
 | Infrastructure          | Docker, Terraform, AWS, OpenTelemetry               | The same setup can be built from nothing in a second region, and one trace crosses three languages                                                         | Kubernetes. A few small programs don't need it                                                         |
 
 In Stack Overflow's 2026 survey, PostgreSQL was used by 57.9% of respondents against 19.0% for MongoDB, Python by 58.0% and TypeScript by 43.8% [13].
@@ -150,15 +153,14 @@ Windows Smart App Control blocks freshly compiled programs on my machine, so the
 ```mermaid
 flowchart TB
   subgraph device[Person's device]
-    app[app: React<br/>cases, drafts, evidence pack]
+    app[web: Next.js, exported as files<br/>guide pages, cases, evidence pack]
     engine[[packages/rules<br/>engine and country packs]]
     local[(encrypted case files)]
   end
 
   subgraph region[One region]
-    web[web: Next.js<br/>guide pages]
-    api[api: Fastify<br/>accounts, devices, sync, shares]
-    db[(PostgreSQL<br/>encrypted changes)]
+    api[api: Fastify<br/>serves the app, passes on signed logs]
+    db[(PostgreSQL<br/>access logs, encrypted edits)]
     files[(S3<br/>encrypted files)]
     docs[documents: Python<br/>reads one letter, keeps nothing]
     subgraph raft[reminders: Rust]
@@ -173,7 +175,7 @@ flowchart TB
 
   app --- engine
   app --- local
-  app -->|encrypted changes| api
+  app <-->|encrypted edits| api
   app -->|encrypted files| files
   app -->|a letter the person picked| docs
   app -->|date and route| r1
@@ -183,7 +185,6 @@ flowchart TB
   r2 <--> r3
   r1 <--> r3
   r1 --> send
-  web -.uses.-> engine
 ```
 
 How a change in the law reaches people:
@@ -214,20 +215,19 @@ The repository becomes:
 
 ```
 apps/
-  web/            Next.js: guide pages, and the app that runs on the device
-  api/            Fastify: accounts, devices, sync, shares
+  web/            Next.js: guide pages, and the app that runs on the device. Built
+  api/            Fastify: serves the app, stores and passes on encrypted cases. Built
 services/
   reminders/      Rust: Raft, timers, the simulator
   documents/      Python: reading letters and its benchmark
 packages/
   rules/          engine, country packs, prover, source check, rule drafting. Built
-  casefile/       Automerge document, encryption, sharing
-  contracts/      Zod schemas shared by web and api
+  casefile/       Automerge document, access log, encryption, sync, simulator. Built
 infra/            Terraform
 docs/
 ```
 
-Each account has a home region, and its encrypted files and reminders stay there. A region is a full copy of the setup. The first one is in the EU, because GDPR has strict rules on moving data out. India comes when there are enough users there.
+Each case has a home region, and its encrypted files and reminders stay there. A region is a full copy of the setup. The first one is in the EU, because GDPR has strict rules on moving data out. India comes when there are enough users there.
 
 ## 8. Rule packs
 
@@ -285,46 +285,55 @@ A typical email is about 3,000 tokens in and 500 out. At list prices on 28 Dec 2
 
 ```mermaid
 erDiagram
-  USER ||--o{ DEVICE : signs_in_with
-  USER ||--o{ CASEFILE : owns
-  CASEFILE ||--o{ CHANGE : "made of"
-  CASEFILE ||--o{ FILE : has
-  CASEFILE ||--o{ SHARE : "opened by"
-  DEVICE ||--o{ SHARE : "holds a key for"
-  DEVICE {
-    uuid id
-    bytes public_key
+  CASE ||--|{ ENTRY : "access log"
+  CASE ||--o{ CHANGE : "encrypted edits"
+  CASE ||--|{ MEMBER : "opened by"
+  CARD ||--o{ MEMBER : "keys of"
+  CARD {
+    text device_id "hash of the two keys"
+    text signing
+    text sealing
+  }
+  MEMBER {
+    text case_id
+    text device_id
+    int removed_at
+  }
+  ENTRY {
+    text case_id
+    int position
+    text text "who was added or removed"
+    text signature
   }
   CHANGE {
-    uuid casefile_id
+    text case_id
     int position
-    bytes encrypted
-  }
-  SHARE {
-    uuid casefile_id
-    uuid device_id
-    bytes locked_key
+    text text "encrypted"
+    text signature
   }
 ```
+
+There's no table of people. The server knows devices and which cases they open, and nothing about who holds them. Files like photos of letters will get their own table when they're added.
 
 - The reminder service has its own storage: an id, a route, a date, a time zone and an address to send to.
 - A legal date is a plain date with no time or zone. Reminders go out in the morning of the person's own time zone.
 - Money is a whole number of the smallest unit plus a currency code. The case desk shows one total per currency and never adds rupees to euros.
-- Row-level security is on for every table with user data. In a small trial with an embedded PostgreSQL, a query with no user filter returned only the signed-in user's rows, and inserting one for someone else was refused.
+- Row-level security is on for every table. The tests run queries with no filter, and they only return rows from cases the device belongs to.
 
 Moving from MongoDB: the server can't encrypt old cases with a key it must not have. So the device does it the next time each person signs in, checks that the engine gives the same dates before and after, and only then deletes the old copy.
 
 ## 11. Security and privacy
 
-| Risk                                | What stops it                                                                                                                      |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| The whole database leaks            | Case files are encrypted with keys the server never had. Email addresses, routes and dates would still be exposed                  |
-| Seeing someone else's case          | The key, then row-level security, plus a test with two real accounts                                                               |
-| The server sends a harmful app      | The real weak point of encryption in a browser. A strict content policy and no third-party scripts reduce it. They don't remove it |
-| Stolen password                     | Passkeys, so there isn't one                                                                                                       |
-| A letter written to trick the model | Section 9                                                                                                                          |
-| Personal data in logs               | Logs carry ids only                                                                                                                |
-| A leaked cloud key                  | GitHub Actions signs in to AWS with short-lived tokens, so there are no stored keys                                                |
+| Risk                                | What stops it                                                                                                                                                                                             |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The whole database leaks            | Case files are encrypted with keys the server never had. Once reminders exist, email addresses, routes and dates would be exposed                                                                         |
+| Seeing someone else's case          | The key, then row-level security, plus a test with two real accounts                                                                                                                                      |
+| The server sends a harmful app      | The real weak point of encryption in a browser. Each page only runs its own scripts, and can only fetch from its own server. That stops code from elsewhere, and not a server that sends a different page |
+| Stolen password                     | There isn't one. The keys stay on the device, and the browser won't hand them to a script                                                                                                                 |
+| A stolen or shared computer         | Any linked device can remove it from every case. A computer can also be erased from its own screen                                                                                                        |
+| A letter written to trick the model | Section 9                                                                                                                                                                                                 |
+| Personal data in logs               | Logs carry ids only                                                                                                                                                                                       |
+| A leaked cloud key                  | GitHub Actions signs in to AWS with short-lived tokens, so there are no stored keys                                                                                                                       |
 
 The encryption design needs a review by someone who does this for a living before real people rely on it. A lawyer has to read the privacy notice and the "not legal advice" wording. The main duties of India's data protection rules start in May 2027 [16], and GDPR applies from the first EU user.
 
@@ -342,18 +351,19 @@ The AWS figures are from its public price lists on 28 Dec 2026, before tax, traf
 
 ## 13. Testing
 
-| What                       | How                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Rule engine                | Dates worked out by hand for each country. Built                                                                          |
-| New engine against the old | 5,000 random Indian cases through both on every run. Built                                                                |
-| Every possible date        | The proofs in 5.1. Built                                                                                                  |
-| The prover itself          | 150 random cases on every run, where its dates have to match the engine's. Built                                          |
-| Sources                    | A script that checks each official page still has the numbers. Built                                                      |
-| Reminder service           | The simulator, thousands of seeds on every pull request and more overnight. A failing seed becomes a permanent test       |
-| Sync                       | Random edits on several devices in random order, which must all end with the same case                                    |
-| Encryption                 | A test that searches everything the server stores for the text of a case                                                  |
-| AI                         | The benchmark for rule drafts, built but not run on a model yet. Then the letters in section 9                            |
-| Whole journeys             | Playwright: a delayed flight in Spain, a UK bank complaint over Christmas, an Indian insurance claim, one of them offline |
+| What                       | How                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Rule engine                | Dates worked out by hand for each country. Built                                                                    |
+| New engine against the old | 5,000 random Indian cases through both on every run. Built                                                          |
+| Every possible date        | The proofs in 5.1. Built                                                                                            |
+| The prover itself          | 150 random cases on every run, where its dates have to match the engine's. Built                                    |
+| Sources                    | A script that checks each official page still has the numbers. Built                                                |
+| Reminder service           | The simulator, thousands of seeds on every pull request and more overnight. A failing seed becomes a permanent test |
+| Sync                       | A simulator with crashes, lost messages and a server that lies. Every device must end with the same case. Built     |
+| Encryption                 | A test that searches everything the server stores for the text of a case. Built                                     |
+| AI                         | The benchmark for rule drafts, built but not run on a model yet. Then the letters in section 9                      |
+| Whole journeys             | Playwright with several browsers as separate devices: linking, sharing, recovery, no connection, two tabs. Built    |
+| Accessibility              | Automated checks on every kind of page, and nothing cut off at 320 pixels wide. Built                               |
 
 The proofs have limits. They cover 2001 to 2060, they use one reading of each rule, and the random comparison with the engine is a check and not a proof.
 
@@ -369,8 +379,8 @@ Each one ends in a release and leaves the live site working.
 | 3   | Rule drafting          | The April 2026 UK telecoms change is drafted from the page, compared by the prover and opened as a pull request. The benchmark runs in CI. The drafting, checks and benchmark are built | 1     |
 | 4   | Reminders, one node    | The Rust service sends the live app's reminders. The simulator crashes it at every step and loses nothing                                                                               | 2     |
 | 5   | Reminders, three nodes | Raft passes a million simulated runs. With three real processes in CI, killing any one while reminders are due loses none                                                               | 4     |
-| 6   | Encrypted case files   | Two devices, offline edits, recovery code, sharing. Old cases moved. Someone from outside has reviewed the design                                                                       | 2     |
-| 7   | Guide pages, letters   | Public pages for all six regions, Hindi as the second language, reading a letter with consent                                                                                           | 3, 6  |
+| 6   | Encrypted case files   | Two devices, offline edits, recovery code, sharing. Old cases moved. Someone from outside has reviewed the design. The first four are built                                             | 2     |
+| 7   | Guide pages, letters   | Public pages for all six regions, Hindi as the second language, reading a letter with consent. The pages are built, in English                                                          | 3, 6  |
 | 8   | AWS                    | Terraform builds everything from nothing. The load and failure results are in the README                                                                                                | 5, 6  |
 
 Milestones 3, 4 and 6 don't depend on each other, so any one of them can come first. If there's only time for two after milestone 2, I'd do 3 and 5, one AI project and one distributed system. Milestone 5 needs 4 first.
@@ -408,6 +418,8 @@ I'll only list a skill on my CV after its milestone is merged and I can answer i
 
 ## 17. Risks and open questions
 
+- The encrypted case files have known limits, listed in their README. The two that matter most: the server can hold back the newest edits for a while, and there's no answer yet for restoring it from an old backup.
+- There's no limit on how many cases a device can create. The API needs one before it goes on the internet.
 - A wrong rule can cost someone their case. The prover checks that a rule makes sense. It can't check that the rule says what the law says, so a person still reads the source.
 - The UK bank rule closes 6 years after the problem if you hadn't complained by then. The other limit, 3 years from finding out, is only in the note. The engine should ask for that date.
 - Some official sites block scripts. AFCA, ASIC and the US transport department do, so the Australian rule cites the South Australian Legal Services Commission's handbook, and US airlines aren't in yet.

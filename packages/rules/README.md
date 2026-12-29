@@ -4,12 +4,13 @@ Works out which complaint routes are open to someone, when each one opens and th
 
 ```ts
 import { routesFor } from '@redress/rules'
+import { packs } from '@redress/rules/packs'
 
-routesFor({ country: 'GB', sector: 'telecom', complaint: '2026-12-01' }, '2026-12-28')
+routesFor({ country: 'GB', sector: 'telecom', complaint: '2026-12-01' }, '2026-12-28', packs)
 // [{ id: 'gb-telecom-adr', state: 'waiting', opens: '2027-01-12', closes: null, needs: [], ... }]
 ```
 
-It needs Node 26, which has the `Temporal` date API and runs TypeScript files directly.
+It needs Node 26, which has the `Temporal` date API and runs TypeScript files directly. The engine itself also runs in a browser. `packs` reads the YAML files, so a page has to get them from its build.
 
 ## Proofs
 
