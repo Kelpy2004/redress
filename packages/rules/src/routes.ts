@@ -1,5 +1,5 @@
 import { addPeriod } from './dates.ts'
-import { packs, type Rule, type sectors } from './packs.ts'
+import type { Pack, Rule, Sector } from './packs.ts'
 
 type Outcome = 'rejected' | 'partial' | 'accepted'
 interface Reply {
@@ -11,7 +11,7 @@ interface Reply {
 export interface Facts {
   country: string
   companyCountry?: string
-  sector: (typeof sectors)[number]
+  sector: Sector
   complaint?: string
   written?: string
   reply?: Reply
@@ -42,6 +42,8 @@ export interface Route {
   opens: string | null
   closes: string | null
   needs: Need[]
+  // the version of the rule that covers this complaint
+  rule: Rule
 }
 
 const latest = (dates: string[]) => dates.reduce((a, b) => (a > b ? a : b))
@@ -101,7 +103,8 @@ export function timing(rule: Rule, facts: Omit<Facts, 'country' | 'sector'>, hol
   return { opening, closes: limits.length ? earliest(limits) : undefined, settled, needs }
 }
 
-export function routesFor(facts: Facts, today: string): Route[] {
+// the packs come from outside, because a browser has no files to read them from
+export function routesFor(facts: Facts, today: string, packs: Pack[]): Route[] {
   return packs
     .filter((pack) => pack.countries.includes(facts.country))
     .flatMap((pack) =>
@@ -135,6 +138,7 @@ export function routesFor(facts: Facts, today: string): Route[] {
             opens: opening ?? null,
             closes: closes ?? null,
             needs,
+            rule,
           }
         }),
     )

@@ -2,6 +2,7 @@ import * as fc from 'fast-check'
 import { expect, it } from 'vitest'
 // @ts-expect-error the live engine is plain JavaScript
 import { nextStep } from '../../../server/src/escalation/rules.js'
+import { packs } from '../src/packs.ts'
 import { factsFrom, routesFor, type Contact, type Facts } from '../src/routes.ts'
 
 const today = '2025-02-10'
@@ -45,7 +46,7 @@ it('gives every Indian case the same dates as the live engine', async () => {
         ...factsFrom(events as Contact[], today),
       }
       const dates = ({ name, opens, closes }: Record<string, unknown>) => ({ name, opens, closes })
-      expect(routesFor(facts, today).map((r) => dates({ ...r }))).toEqual(
+      expect(routesFor(facts, today, packs).map((r) => dates({ ...r }))).toEqual(
         live.ladder.slice(1).map(dates),
       )
     }),

@@ -1,4 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { z } from 'zod'
 import { periodPattern } from './dates.ts'
@@ -64,11 +66,14 @@ const pack = z.strictObject({
 })
 
 export type Rule = z.infer<typeof rule>
+export type Pack = z.infer<typeof pack>
+export type Sector = (typeof sectors)[number]
 
-const folder = new URL('../packs/', import.meta.url)
+// the web build has no import.meta.dirname, and takes new URL() for a file to bundle
+const folder = join(fileURLToPath(import.meta.url), '../../packs')
 
 export const packs = readdirSync(folder).map((file) =>
-  pack.parse(parse(readFileSync(new URL(file, folder), 'utf8'))),
+  pack.parse(parse(readFileSync(join(folder, file), 'utf8'))),
 )
 
 export const packRoutes = packs.flatMap(({ holidays, routes }) =>

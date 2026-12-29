@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { packs } from '../src/packs.ts'
 import { factsFrom, routesFor, type Contact, type Facts } from '../src/routes.ts'
 
 const route = (id: string, facts: Partial<Facts>, today: string) => {
-  const found = routesFor({ country: 'GB', sector: 'banking', ...facts }, today).find(
+  const found = routesFor({ country: 'GB', sector: 'banking', ...facts }, today, packs).find(
     (r) => r.id === id,
   )
   if (!found) throw new Error(`${id} is not offered for this case`)
@@ -117,7 +118,7 @@ describe('Australia and the United States', () => {
 
 describe('European Union', () => {
   const purchase = { country: 'DE', sector: 'ecommerce' as const }
-  const ids = (facts: Facts) => routesFor(facts, '2026-12-28').map((r) => r.id)
+  const ids = (facts: Facts) => routesFor(facts, '2026-12-28', packs).map((r) => r.id)
 
   it('offers the European Consumer Centre only when the seller is in another member country', () => {
     expect(ids({ ...purchase, companyCountry: 'FR' })).toEqual(['eu-ecc-net'])
